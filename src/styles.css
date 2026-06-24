@@ -84,10 +84,14 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 {
+  @media (min-width: 768px) {
+    body { font-size: 18px; }
+  }
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
     word-break: keep-all;
+    color: var(--color-foreground);
   }
   h1, h2 {
     text-wrap: balance;

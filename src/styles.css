@@ -29,8 +29,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-cream: var(--cream);
-  --font-sans: "Noto Sans KR", system-ui, sans-serif;
-  --font-display: "Noto Serif KR", serif;
+  --color-surface-alt: var(--surface-alt);
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
+  --font-display: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
 }
 
 :root {

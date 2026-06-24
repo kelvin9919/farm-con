@@ -61,6 +61,8 @@ function Index() {
   const [errors, setErrors] = useState({ name: "", phone: "" });
   const [submitting, setSubmitting] = useState(false);
   const submit = useServerFn(submitConsultation);
+  const cmsFn = useServerFn(getCmsContent);
+  const cms = useQuery({ queryKey: ["cms-public"], queryFn: () => cmsFn() });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;

@@ -29,7 +29,8 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
-import { submitConsultation } from "@/lib/cms.functions";
+import { submitConsultation, getCmsContent } from "@/lib/cms.functions";
+import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/")({
   head: () => ({

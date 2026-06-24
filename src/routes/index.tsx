@@ -136,7 +136,7 @@ function Index() {
               <Leaf className="h-4 w-4" aria-hidden />
               천안시농업기술센터 · 농업 모바일 컨설턴트
             </span>
-            <h1 className="mt-6 text-balance text-3xl font-bold leading-tight md:text-5xl lg:text-6xl">
+            <h1 className="mt-6 text-balance text-[2.25rem] font-extrabold leading-[1.2] md:text-5xl lg:text-[2.75rem] lg:!text-[2.75rem] xl:text-5xl">
               천안 농업의 내일을{" "}
               <br className="hidden sm:inline" />
               함께 고민합니다.

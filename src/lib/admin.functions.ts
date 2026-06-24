@@ -104,11 +104,12 @@ export const upsertCmsItem = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await ensureAdmin(context);
     const { table, id, values } = data;
+    const sb = context.supabase as any;
     if (id) {
-      const { error } = await context.supabase.from(table).update(values).eq("id", id);
+      const { error } = await sb.from(table).update(values).eq("id", id);
       if (error) throw new Error(error.message);
     } else {
-      const { error } = await context.supabase.from(table).insert(values);
+      const { error } = await sb.from(table).insert(values);
       if (error) throw new Error(error.message);
     }
     return { ok: true as const };

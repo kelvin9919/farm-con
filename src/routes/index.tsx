@@ -292,7 +292,7 @@ function Index() {
                   onChange={handleChange}
                   aria-invalid={!!errors.name}
                   placeholder="홍길동"
-                  className={cn("h-12 text-base", errors.name && "border-destructive focus-visible:ring-destructive")}
+                  className={cn("h-12 text-base md:text-base", errors.name && "border-destructive focus-visible:ring-destructive")}
                 />
                 {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
               </div>

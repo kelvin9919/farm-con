@@ -326,15 +326,15 @@ function Index() {
                   required
                 >
                   <label className="flex items-center gap-2 text-base">
-                    <RadioGroupItem value="visit" id="visit" />
+                    <RadioGroupItem value="visit" id="type-visit" />
                     <span>현장 방문</span>
                   </label>
                   <label className="flex items-center gap-2 text-base">
-                    <RadioGroupItem value="center" id="center" />
+                    <RadioGroupItem value="center" id="type-center" />
                     <span>센터 내방</span>
                   </label>
                   <label className="flex items-center gap-2 text-base">
-                    <RadioGroupItem value="phone" id="phone" />
+                    <RadioGroupItem value="phone" id="type-phone" />
                     <span>전화 상담</span>
                   </label>
                 </RadioGroup>

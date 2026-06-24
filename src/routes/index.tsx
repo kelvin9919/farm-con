@@ -1,7 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Sprout, Leaf, Tractor, Users, Award, TrendingUp, MapPin, Phone, Mail, Clock, Building, Menu } from "lucide-react";
+import {
+  ArrowUpRight,
+  Sprout,
+  Leaf,
+  Tractor,
+  Building,
+  TrendingUp,
+  Users,
+  Award,
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  Menu,
+  CheckCircle2,
+  ScanLine,
+  LineChart,
+  Cpu,
+  Compass,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -14,386 +32,696 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "홍길동 농업 모바일 컨설턴트 | 천안시농업기술센터" },
-      { name: "description", content: "천안시농업기술센터 농업 모바일 컨설턴트 홍길동 — 현장 영농 지도, 경영 컨설팅, 귀농·귀촌 정착까지 현장 맞춤형 농업 상담을 제공합니다." },
+      { title: "홍길동 | 천안시농업기술센터 모바일 컨설턴트" },
+      { name: "description", content: "현장 영농 지도부터 스마트팜 도입, 귀농 정착까지 — 천안시농업기술센터 모바일 컨설턴트 홍길동의 현장 맞춤형 농업 상담." },
       { property: "og:title", content: "홍길동 농업 모바일 컨설턴트" },
-      { property: "og:description", content: "천안 농업의 내일을 함께 고민합니다. 지금 바로 상담을 신청하세요." },
+      { property: "og:description", content: "천안 농업의 내일을 함께 고민합니다." },
     ],
   }),
   component: Index,
 });
 
+const HERO_IMG =
+  "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=80";
+const FEATURE_IMG =
+  "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1800&q=80";
+
 function scrollToContact(e: React.MouseEvent<HTMLAnchorElement>) {
   e.preventDefault();
-  const el = document.getElementById("contact");
-  if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function Index() {
   const [consultType, setConsultType] = useState("visit");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    crop: "",
-    message: "",
-  });
-  const [errors, setErrors] = useState({
-    name: "",
-    phone: "",
-  });
+  const [formData, setFormData] = useState({ name: "", phone: "", crop: "", message: "" });
+  const [errors, setErrors] = useState({ name: "", phone: "" });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
+    setFormData((p) => ({ ...p, [name]: value }));
+    setErrors((p) => ({ ...p, [name]: "" }));
   };
-
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/[^0-9-]/g, "");
-    setFormData((prev) => ({ ...prev, phone: value }));
-    setErrors((prev) => ({ ...prev, phone: "" }));
+    setFormData((p) => ({ ...p, phone: e.target.value.replace(/[^0-9-]/g, "") }));
+    setErrors((p) => ({ ...p, phone: "" }));
   };
-
-  const resetForm = () => {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const ne = {
+      name: formData.name.trim() ? "" : "성함을 입력해 주세요.",
+      phone: formData.phone.trim() ? "" : "연락처를 입력해 주세요.",
+    };
+    setErrors(ne);
+    if (ne.name || ne.phone) return;
+    toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
     setFormData({ name: "", phone: "", crop: "", message: "" });
     setConsultType("visit");
     setErrors({ name: "", phone: "" });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors = {
-      name: formData.name.trim() ? "" : "성함을 입력해 주세요.",
-      phone: formData.phone.trim() ? "" : "연락처를 입력해 주세요.",
-    };
-    setErrors(newErrors);
-    if (newErrors.name || newErrors.phone) {
-      return;
-    }
-    toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
-    resetForm();
-  };
+  const navLinks = [
+    { href: "#services", label: "서비스" },
+    { href: "#process", label: "프로세스" },
+    { href: "#voices", label: "후기" },
+    { href: "#contact", label: "상담신청" },
+  ];
 
   return (
-    <main className="min-h-dvh bg-background text-foreground">
-      {/* Nav */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-          <a href="#top" className="flex min-w-0 items-center gap-2 font-display text-lg font-bold text-primary">
-            <Sprout className="h-6 w-6 shrink-0" aria-hidden />
-            <span className="truncate">홍길동 컨설턴트</span>
-          </a>
-          <nav aria-label="주요 메뉴" className="hidden gap-7 text-base font-medium text-muted-foreground md:flex">
-            <a href="#services" className="hover:text-primary">서비스</a>
-            <a href="#stats" className="hover:text-primary">성과</a>
-            <a href="#testimonials" className="hover:text-primary">후기</a>
-            <a href="#contact" className="hover:text-primary">상담신청</a>
-          </nav>
-          <div className="flex items-center gap-3">
-            <Button asChild size="sm" className="hidden sm:inline-flex">
-              <a href="#contact" onClick={scrollToContact}>상담 신청</a>
-            </Button>
-            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden" aria-label="메뉴 열기">
-                  <Menu className="h-6 w-6" aria-hidden />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-3/4 max-w-sm">
-                <SheetTitle className="sr-only">메뉴</SheetTitle>
-                <nav aria-label="모바일 메뉴" className="mt-8 flex flex-col gap-4 text-lg font-medium">
-                  <a href="#services" onClick={() => setMobileMenuOpen(false)} className="text-muted-foreground hover:text-primary">서비스</a>
-                  <a href="#stats" onClick={() => setMobileMenuOpen(false)} className="text-muted-foreground hover:text-primary">성과</a>
-                  <a href="#testimonials" onClick={() => setMobileMenuOpen(false)} className="text-muted-foreground hover:text-primary">후기</a>
-                  <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="text-muted-foreground hover:text-primary">상담신청</a>
-                </nav>
-              </SheetContent>
-            </Sheet>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero */}
-      <section
-        id="top"
-        className="relative overflow-hidden"
-        style={{ background: "var(--gradient-hero)" }}
-      >
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 20%, oklch(0.85 0.15 125 / 0.4), transparent 40%), radial-gradient(circle at 80% 60%, oklch(0.95 0.05 100 / 0.3), transparent 45%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-6xl px-5 py-20 md:py-28 lg:py-32">
-          <div className="max-w-3xl text-primary-foreground">
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/15 px-4 py-1.5 text-sm font-medium ring-1 ring-primary-foreground/25">
-              <Leaf className="h-4 w-4" aria-hidden />
-              천안시농업기술센터 · 농업 모바일 컨설턴트
+    <main className="bg-black text-zinc-900">
+      {/* Floating glass nav */}
+      <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4 sm:top-6">
+        <nav
+          aria-label="주요 메뉴"
+          className="pointer-events-auto flex w-full max-w-3xl items-center justify-between rounded-full p-1.5 pl-5 text-white shadow-[0_10px_40px_-12px_rgba(0,0,0,0.5)] glass-strong"
+        >
+          <a href="#top" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--color-emerald)]/90 text-zinc-950">
+              <Sprout className="h-4 w-4" aria-hidden />
             </span>
-            <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.2] md:text-5xl">
-              천안 농업의 내일을{" "}
-              <br className="hidden sm:inline" />
-              함께 고민합니다.
-            </h1>
-            <p className="mt-6 text-lg leading-relaxed text-primary-foreground/90 md:text-xl">
-              현장을 직접 찾아가 작물 진단부터 스마트팜 도입, 경영 개선까지 맞춤형으로 도와드립니다.
-              30년 경력의 농업 전문가 <strong className="font-semibold">홍길동</strong> 컨설턴트와 함께 더 나은 수확을 준비하세요.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="secondary" className="h-14 w-full px-7 text-base font-semibold shadow-lg sm:w-auto">
-                <a href="#contact" onClick={scrollToContact}>지금 바로 농업 상담 신청하기</a>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="h-14 w-full border-primary-foreground/40 bg-transparent px-7 text-base font-semibold text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:w-auto">
-                <a href="#services">서비스 살펴보기</a>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Services */}
-      <section id="services" className="mx-auto max-w-6xl px-5 py-20 md:py-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-foreground/80">Services</p>
-          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">현장에서 바로 도움이 되는 컨설팅</h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            오랜 현장 경험을 바탕으로, 농가의 상황에 꼭 맞는 해결책을 드립니다.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {[
-            {
-              icon: Tractor,
-              title: "현장 맞춤형 영농 지도",
-              desc: "직접 현장을 방문하여 토양, 병해충을 진단하고 최적의 방제·재배 기술을 지도합니다.",
-            },
-            {
-              icon: Building,
-              title: "농업 경영 & 컨설팅",
-              desc: "맞춤형 공모사업 매칭, 스마트팜 도입 지원, 농가 소득 증대를 위한 경영 진단을 제공합니다.",
-            },
-            {
-              icon: Sprout,
-              title: "귀농·귀촌 초기 정착",
-              desc: "천안 지역 특성에 맞는 작물 추천과 기초 영농 교육을 통해 시행착오 없는 정착을 돕습니다.",
-            },
-          ].map(({ icon: Icon, title, desc }) => (
-            <Card key={title} className="group border-border/70 p-7 transition-all duration-300 ease-out hover:-translate-y-2 hover:border-accent hover:shadow-[var(--shadow-soft)]">
-              <div className="grid h-14 w-14 place-items-center rounded-xl bg-secondary text-primary transition group-hover:bg-accent group-hover:text-accent-foreground">
-                <Icon className="h-7 w-7" aria-hidden />
-              </div>
-              <h3 className="mt-5 text-xl font-bold">{title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{desc}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section id="stats" className="bg-[var(--surface-alt)] py-20 md:py-24">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-extrabold md:text-4xl">숫자로 보는 컨설팅 성과</h2>
-            <p className="mt-4 text-lg text-muted-foreground">천안 지역 농가와 함께 이뤄낸 결과입니다.</p>
-          </div>
-
-          <dl className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { icon: Users, value: "1,200+", label: "누적 농가 상담" },
-              { icon: TrendingUp, value: "500+", label: "현장 기술 지도" },
-              { icon: Award, value: "50+", label: "천안 관내 협력" },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label} className="rounded-2xl bg-background p-7 text-center shadow-sm ring-1 ring-border/60">
-                <Icon className="mx-auto h-8 w-8 text-accent" aria-hidden />
-                <dt className="sr-only">{label}</dt>
-                <dd className="mt-3 font-display text-4xl font-bold text-primary">{value}</dd>
-                <p className="mt-2 text-base text-muted-foreground">{label}</p>
-              </div>
+            <span className="hidden sm:inline">홍길동 · 농업컨설팅</span>
+            <span className="sm:hidden">홍길동</span>
+          </a>
+          <div className="hidden items-center gap-1 md:flex">
+            {navLinks.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="rounded-full px-4 py-2 text-sm text-white/80 transition hover:bg-white/10 hover:text-white"
+              >
+                {l.label}
+              </a>
             ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section id="testimonials" className="mx-auto max-w-6xl px-5 py-20 md:py-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-foreground/80">Voices</p>
-          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">현장의 목소리</h2>
-        </div>
-
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {[
-            {
-              quote: "올해 병해충 때문에 막막했는데, 홍길동 지도사님이 직접 찾아와 방제 타이밍을 짚어주신 덕분에 위기를 넘겼습니다.",
-              name: "김OO 씨",
-              role: "성환읍 배 농가",
-            },
-            {
-              quote: "귀농 후 작물 선택이 고민이었는데, 데이터 기반으로 천안 기후에 맞는 품종을 추천해 주셔서 큰 도움이 됐습니다.",
-              name: "박OO 씨",
-              role: "입장면 청년농부",
-            },
-          ].map((t) => (
-            <Card key={t.name} className="border-border/70 bg-cream/60 p-7">
-              <p className="text-lg leading-relaxed text-foreground">“{t.quote}”</p>
-              <div className="mt-6 border-t border-border/70 pt-4">
-                <p className="font-semibold text-primary">{t.name}</p>
-                <p className="text-sm text-muted-foreground">{t.role}</p>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="bg-[var(--surface-alt)] py-20 md:py-24">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[1fr_1.2fr]">
-          <div>
-            <h2 className="text-3xl font-extrabold md:text-4xl">상담 신청하기</h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              아래 양식을 작성해 주시면, 영업일 기준 1~2일 이내에 연락드립니다.
-              전화 상담도 환영합니다.
-            </p>
-
-            <ul className="mt-8 space-y-4 text-base">
-              <li className="flex items-start gap-3">
-                <Phone className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden />
-                <div>
-                  <p className="font-semibold">041-521-5000</p>
-                  <p className="text-muted-foreground">평일 09:00 ~ 18:00</p>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden />
-                <p>hong.gildong@cheonan.go.kr</p>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden />
-                <p>충청남도 천안시 동남구 풍세면 풍세로 706<br />천안시농업기술센터</p>
-              </li>
-            </ul>
           </div>
-
-          <Card className="border-border/70 p-7 md:p-9">
-            <form className="grid gap-5" onSubmit={handleSubmit} noValidate>
-              <div className="grid gap-2">
-                <Label htmlFor="name" className="text-base">성함</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  aria-invalid={!!errors.name}
-                  placeholder="홍길동"
-                  className={cn("h-14 text-base md:text-lg", errors.name && "border-destructive focus-visible:ring-destructive")}
-                />
-                {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="phone" className="text-base">연락처</Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  pattern="[0-9-]*"
-                  value={formData.phone}
-                  onChange={handlePhoneChange}
-                  aria-invalid={!!errors.phone}
-                  placeholder="010-0000-0000"
-                  className={cn("h-14 text-base md:text-lg", errors.phone && "border-destructive focus-visible:ring-destructive")}
-                />
-                {errors.phone && <p className="text-sm text-destructive">{errors.phone}</p>}
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="crop" className="text-base">재배 작물</Label>
-                <Input id="crop" name="crop" value={formData.crop} onChange={handleChange} placeholder="예) 배, 토마토, 벼" className="h-14 text-base md:text-lg" />
-              </div>
-              <div className="grid gap-3">
-                <Label className="text-base">상담 유형</Label>
-                <RadioGroup
-                  value={consultType}
-                  onValueChange={setConsultType}
-                  name="consultType"
-                  className="flex flex-wrap gap-4"
-                  required
+          <a
+            href="#contact"
+            onClick={scrollToContact}
+            className="hidden items-center gap-2 rounded-full bg-white py-2 pl-4 pr-1.5 text-sm font-medium text-zinc-900 transition hover:scale-[1.03] sm:flex"
+          >
+            상담 신청
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </a>
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <button
+                className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white md:hidden"
+                aria-label="메뉴 열기"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-3/4 max-w-sm border-l border-white/10 bg-zinc-950 text-white">
+              <SheetTitle className="sr-only">메뉴</SheetTitle>
+              <nav className="mt-10 flex flex-col gap-2">
+                {navLinks.map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-2xl px-4 py-3 text-lg font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+                  >
+                    {l.label}
+                  </a>
+                ))}
+                <a
+                  href="#contact"
+                  onClick={(e) => { setMobileMenuOpen(false); scrollToContact(e); }}
+                  className="mt-3 flex items-center justify-between rounded-2xl bg-[var(--color-emerald)] px-5 py-4 text-base font-semibold text-zinc-950"
                 >
-                  <label className="flex items-center gap-2 text-base">
-                    <RadioGroupItem value="visit" id="type-visit" />
-                    <span>현장 방문</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-base">
-                    <RadioGroupItem value="center" id="type-center" />
-                    <span>센터 내방</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-base">
-                    <RadioGroupItem value="phone" id="type-phone" />
-                    <span>전화 상담</span>
-                  </label>
-                </RadioGroup>
+                  지금 상담 신청 <ArrowUpRight className="h-5 w-5" />
+                </a>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </nav>
+      </div>
+
+      {/* Outer dark canvas */}
+      <div id="top" className="bg-black px-2 pt-2 sm:px-3 sm:pt-3">
+        {/* ============ HERO ============ */}
+        <section className="relative grain h-[92vh] min-h-[640px] overflow-hidden rounded-[2.5rem] bg-zinc-950">
+          {/* Bg image */}
+          <img
+            src={HERO_IMG}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 h-full w-full object-cover opacity-60"
+          />
+          {/* Bottom-heavy gradient */}
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(9,9,11,0.4) 0%, rgba(9,9,11,0.55) 40%, rgba(9,9,11,0.92) 100%)",
+            }}
+          />
+          {/* Massive backdrop text */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-[-4vw] flex justify-center text-white/[0.03] blur-[2px]"
+          >
+            <span className="font-display font-black leading-none tracking-[-0.06em]" style={{ fontSize: "22vw" }}>
+              AGRI
+            </span>
+          </div>
+          {/* Grain */}
+          <div aria-hidden className="grain-overlay rounded-[2.5rem]" />
+
+          {/* Content */}
+          <div className="relative mx-auto flex h-full max-w-[1600px] flex-col px-5 pb-12 pt-28 sm:px-8 md:pt-32 lg:flex-row lg:items-end lg:gap-12">
+            {/* Left: copy */}
+            <div className="flex-1 animate-fade-up text-white">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-emerald)]" />
+                <span className="eyebrow text-white/80">Cheonan · Agri Consultant</span>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="message" className="text-base">상담 내용</Label>
-                <Textarea id="message" name="message" value={formData.message} onChange={handleChange} rows={5} placeholder="현재 농가 상황이나 궁금한 점을 자유롭게 적어 주세요." className="text-base md:text-base" />
-              </div>
-              <Button type="submit" size="lg" className="h-14 w-full text-base font-semibold sm:w-auto">
-                상담 신청서 보내기
-              </Button>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="h-4 w-4" aria-hidden />
-                영업일 기준 1~2일 내 회신드립니다.
+              <h1 className="mt-7 max-w-[14ch] text-[12vw] font-semibold sm:text-[8vw] lg:text-[5.2rem] xl:text-[6rem]">
+                천안 농업의<br />
+                <span className="text-white/60">내일을 함께</span><br />
+                고민합니다.
+              </h1>
+              <p className="mt-7 max-w-xl text-base font-light text-white/70 sm:text-lg">
+                현장 진단부터 스마트팜 도입, 경영 컨설팅까지.
+                30년 경력의 농업 모바일 컨설턴트 <span className="text-white">홍길동</span>이
+                직접 농가를 찾아 답을 드립니다.
               </p>
-            </form>
-          </Card>
+              <div className="mt-10 flex flex-wrap items-center gap-3">
+                <a
+                  href="#contact"
+                  onClick={scrollToContact}
+                  className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-[15px] font-medium text-zinc-900 transition hover:scale-[1.04]"
+                >
+                  지금 바로 농업 상담 신청하기
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
+                    <ArrowUpRight className="h-5 w-5" />
+                  </span>
+                </a>
+                <a
+                  href="#services"
+                  className="rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium text-white/90 transition hover:border-white/40 hover:bg-white/5"
+                >
+                  서비스 살펴보기
+                </a>
+              </div>
+            </div>
+
+            {/* Right: glass stat stack */}
+            <aside className="mt-10 flex w-full max-w-md flex-row gap-3 lg:mt-0 lg:w-auto lg:flex-col">
+              {[
+                { v: "1,200+", l: "누적 농가 상담", i: Users },
+                { v: "500+", l: "현장 기술 지도", i: TrendingUp },
+                { v: "50+", l: "관내 협력 농가", i: Award },
+              ].map(({ v, l, i: Icon }, idx) => (
+                <div
+                  key={l}
+                  className="glass animate-fade-up flex-1 rounded-3xl p-5 text-white lg:w-64"
+                  style={{ animationDelay: `${0.2 + idx * 0.1}s` }}
+                >
+                  <div className="flex items-center justify-between">
+                    <Icon className="h-4 w-4 text-[var(--color-emerald)]" aria-hidden />
+                    <span className="eyebrow text-white/50">Metric</span>
+                  </div>
+                  <div className="mt-6 text-3xl font-semibold tracking-tight">{v}</div>
+                  <div className="mt-1 text-sm text-white/60">{l}</div>
+                </div>
+              ))}
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      {/* ============ FEATURE / SERVICES GRID ============ */}
+      <section id="services" className="bg-[var(--color-zinc-surface)] px-2 py-3 sm:px-3 sm:py-4">
+        <div className="rounded-[2.5rem] bg-white px-6 py-20 md:px-10 md:py-28">
+          <div className="mx-auto grid max-w-[1500px] gap-12 lg:grid-cols-2 lg:gap-16">
+            {/* Left: sticky header */}
+            <div className="lg:sticky lg:top-32 lg:self-start">
+              <span className="eyebrow text-zinc-500">Services / 03</span>
+              <h2 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
+                현장에서<br />바로 통하는<br />
+                <span className="text-zinc-400">컨설팅 시스템.</span>
+              </h2>
+              <p className="mt-6 max-w-md text-base font-light leading-relaxed text-zinc-500">
+                작물·토양·경영, 세 가지 축으로 농가의 문제를 진단합니다.
+                각 분야 30년 현장 데이터가 기준입니다.
+              </p>
+
+              <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-7 sm:max-w-md">
+                {[
+                  { i: ScanLine, t: "토양 / 병해충 진단" },
+                  { i: Tractor, t: "재배 기술 지도" },
+                  { i: Cpu, t: "스마트팜 도입" },
+                  { i: LineChart, t: "경영 진단" },
+                  { i: Compass, t: "귀농 정착" },
+                  { i: Building, t: "공모사업 매칭" },
+                ].map(({ i: Icon, t }) => (
+                  <div key={t} className="flex items-start gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-900">
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <span className="pt-1.5 text-sm font-medium text-zinc-700">{t}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: large display card */}
+            <div className="space-y-5">
+              <article className="group relative overflow-hidden rounded-[2rem] border border-zinc-100 bg-zinc-100">
+                <div className="aspect-[4/5] overflow-hidden">
+                  <img
+                    src={FEATURE_IMG}
+                    alt="스마트팜 내부 모습"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                </div>
+                {/* Floating glass analysis */}
+                <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/85 p-5 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] backdrop-blur-xl ring-1 ring-white/60 md:bottom-7 md:left-7 md:right-auto md:w-[340px]">
+                  <div className="flex items-center justify-between">
+                    <span className="eyebrow text-zinc-500">System Analysis</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-emerald)]" />
+                      Active
+                    </span>
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {[
+                      { k: "토양 상태", v: 86 },
+                      { k: "병해충 리스크", v: 22 },
+                      { k: "수확 예측", v: 71 },
+                    ].map((r) => (
+                      <div key={r.k}>
+                        <div className="flex justify-between text-[12px] text-zinc-600">
+                          <span>{r.k}</span>
+                          <span className="font-semibold text-zinc-900">{r.v}%</span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
+                          <div
+                            className="h-full rounded-full bg-zinc-900"
+                            style={{ width: `${r.v}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </article>
+
+              {/* Three core service cards */}
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { t: "현장 맞춤형 영농 지도", d: "토양·병해충 진단과 방제 타이밍을 직접 잡아드립니다." },
+                  { t: "농업 경영 & 컨설팅", d: "공모사업 매칭, 스마트팜 도입, 소득 진단." },
+                  { t: "귀농·귀촌 초기 정착", d: "천안 기후에 맞는 작물 추천과 기초 교육." },
+                ].map((s) => (
+                  <div
+                    key={s.t}
+                    className="rounded-2xl border border-zinc-100 bg-white p-5 transition hover:-translate-y-1 hover:border-zinc-200 hover:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.12)]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-[var(--color-emerald)]" aria-hidden />
+                    <h3 className="mt-3 text-base font-semibold tracking-tight">{s.t}</h3>
+                    <p className="mt-2 text-sm font-light leading-relaxed text-zinc-500">{s.d}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3">
-          <div>
-            <div className="flex items-center gap-2 font-display text-lg font-bold">
-              <Sprout className="h-6 w-6" aria-hidden />
-              천안시농업기술센터
+      {/* ============ DARK PRODUCTIVITY / PROCESS ============ */}
+      <section id="process" className="bg-[var(--color-zinc-surface)] px-2 pb-3 sm:px-3 sm:pb-4">
+        <div className="grain relative overflow-hidden rounded-[2.5rem] bg-[#18181B] px-6 py-20 md:px-12 md:py-28">
+          {/* line art grid */}
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
+              backgroundSize: "64px 64px",
+            }}
+          />
+          <div aria-hidden className="grain-overlay rounded-[2.5rem]" />
+
+          <div className="relative mx-auto grid max-w-[1500px] gap-12 lg:grid-cols-2 lg:gap-20">
+            <div className="text-white">
+              <span className="eyebrow text-white/50">How it works</span>
+              <h2 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
+                상담은 단순하게,<br />결과는 분명하게.
+              </h2>
+              <p className="mt-5 max-w-md text-base font-light text-white/60">
+                신청부터 현장 방문, 후속 지원까지 한 사이클.
+                과정은 짧고, 농가가 얻는 답은 길게 갑니다.
+              </p>
+
+              <ol className="mt-10 space-y-4">
+                {[
+                  { n: "01", t: "신청 & 사전 인터뷰", d: "전화 또는 양식으로 신청하면 지도사가 사전 상담을 진행합니다." },
+                  { n: "02", t: "현장 진단 & 처방", d: "토양·작물·시설을 직접 살피고 맞춤 처방을 드립니다." },
+                  { n: "03", t: "후속 모니터링", d: "필요한 시점마다 재방문 또는 원격으로 결과를 점검합니다." },
+                ].map((s) => (
+                  <li
+                    key={s.n}
+                    className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm transition hover:bg-white/[0.07]"
+                  >
+                    <div className="flex items-start gap-5">
+                      <span className="text-2xl font-semibold tabular-nums text-[var(--color-emerald)]">{s.n}</span>
+                      <div>
+                        <h3 className="text-lg font-semibold text-white">{s.t}</h3>
+                        <p className="mt-1 text-sm font-light text-white/60">{s.d}</p>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-primary-foreground/80">
-              농업인의 든든한 동반자, 현장 중심의 컨설팅으로 천안 농업의 미래를 함께 만들어 갑니다.
-            </p>
-          </div>
-          <div className="text-sm leading-relaxed text-primary-foreground/85">
-            <p className="font-semibold text-primary-foreground">주소</p>
-            <p className="mt-2">충청남도 천안시 동남구 풍세면 풍세로 706<br />천안시농업기술센터</p>
-          </div>
-          <div className="text-sm leading-relaxed text-primary-foreground/85">
-            <p className="font-semibold text-primary-foreground">문의</p>
-            <p className="mt-2">
-              대표전화 <a href="tel:041-521-5000" className="underline hover:text-primary-foreground">041-521-5000</a>
-              <br />이메일 hong.gildong@cheonan.go.kr
-              <br />운영시간 평일 09:00 ~ 18:00
-            </p>
+
+            {/* Mock window */}
+            <div className="relative" style={{ perspective: "1400px" }}>
+              <div
+                className="relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.7)]"
+                style={{ transform: "rotate(3deg)" }}
+              >
+                <div className="flex items-center gap-2 border-b border-white/10 bg-zinc-950/80 px-4 py-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="ml-3 text-[11px] text-white/40">field-report · 천안 성환읍</span>
+                </div>
+                <div className="space-y-3 p-5 text-[12.5px] leading-relaxed text-white/80">
+                  <div className="glass rounded-xl p-3 font-mono">
+                    <span className="text-[var(--color-emerald)]">▸ diagnose</span>{" "}
+                    <span className="text-white/60">--crop=pear --region=seonghwan</span>
+                  </div>
+                  <div className="glass rounded-xl p-3">
+                    <div className="eyebrow text-white/50">Soil pH</div>
+                    <div className="mt-1 text-lg font-semibold text-white">6.2 <span className="text-xs font-normal text-white/50">/ 적정범위</span></div>
+                  </div>
+                  <div className="glass rounded-xl p-3">
+                    <div className="eyebrow text-white/50">권장 조치</div>
+                    <ul className="mt-2 space-y-1.5 text-sm font-light text-white/75">
+                      <li>· 검은별무늬병 1차 방제 (D+3)</li>
+                      <li>· 칼슘 엽면시비 시기 조정</li>
+                      <li>· 적과 작업 1주 단축</li>
+                    </ul>
+                  </div>
+                  <div className="glass rounded-xl p-3 font-mono text-[var(--color-emerald)]">
+                    ✓ report sent to farmer
+                  </div>
+                </div>
+              </div>
+              {/* Bounce status tag */}
+              <div className="animate-bounce-soft absolute -bottom-4 right-6 rounded-full bg-[var(--color-emerald)] px-4 py-2 text-xs font-semibold text-zinc-950 shadow-lg">
+                실시간 분석 중
+              </div>
+            </div>
           </div>
         </div>
-        <div className="border-t border-primary-foreground/15">
-          <p className="mx-auto max-w-6xl px-5 py-5 text-xs text-primary-foreground/70">
-            © {new Date().getFullYear()} 천안시농업기술센터 · 농업 모바일 컨설턴트 홍길동. All rights reserved.
-          </p>
+      </section>
+
+      {/* ============ VOICES / BENTO ============ */}
+      <section id="voices" className="bg-[var(--color-zinc-surface)] px-2 pb-3 sm:px-3 sm:pb-4">
+        <div className="rounded-[2.5rem] bg-white px-6 py-20 md:px-10 md:py-24">
+          <div className="mx-auto max-w-[1500px]">
+            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <span className="eyebrow text-zinc-500">Voices from the field</span>
+                <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
+                  농가의 말이<br />가장 정확합니다.
+                </h2>
+              </div>
+              <a
+                href="#contact"
+                onClick={scrollToContact}
+                className="group inline-flex items-center gap-3 rounded-full bg-zinc-900 py-2 pl-5 pr-1.5 text-sm font-medium text-white transition hover:scale-[1.03]"
+              >
+                내 농가도 신청
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-zinc-900 transition group-hover:bg-zinc-200">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </a>
+            </div>
+
+            <div className="mt-12 grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  img: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80",
+                  q: "올해 병해충 때문에 막막했는데, 홍길동 지도사님이 직접 찾아와 방제 타이밍을 짚어주신 덕분에 위기를 넘겼습니다.",
+                  n: "김OO 씨",
+                  r: "성환읍 · 배 농가",
+                },
+                {
+                  img: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1200&q=80",
+                  q: "귀농 후 작물 선택이 고민이었는데, 데이터 기반으로 천안 기후에 맞는 품종을 추천해 주셔서 큰 도움이 됐습니다.",
+                  n: "박OO 씨",
+                  r: "입장면 · 청년농부",
+                },
+                {
+                  img: "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1200&q=80",
+                  q: "스마트팜 공모사업 매칭부터 운영까지, 막연하던 것들이 한 줄로 정리됐습니다. 다음 시즌이 기대됩니다.",
+                  n: "정OO 씨",
+                  r: "병천면 · 시설농가",
+                },
+              ].map((c) => (
+                <article
+                  key={c.n}
+                  className="group overflow-hidden rounded-[2rem] border border-zinc-100 bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(0,0,0,0.18)]"
+                >
+                  <div className="relative h-40 overflow-hidden">
+                    <img src={c.img} alt="" aria-hidden className="h-full w-full object-cover transition group-hover:scale-105" />
+                    <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 to-transparent" />
+                    <span className="absolute bottom-3 left-4 eyebrow text-white/80">Testimonial</span>
+                  </div>
+                  <div className="p-6">
+                    <p className="text-[15px] leading-relaxed text-zinc-700">“{c.q}”</p>
+                    <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4">
+                      <div>
+                        <div className="text-sm font-semibold text-zinc-900">{c.n}</div>
+                        <div className="text-xs text-zinc-500">{c.r}</div>
+                      </div>
+                      <a
+                        href="#contact"
+                        onClick={scrollToContact}
+                        className="grid h-9 w-9 place-items-center rounded-full bg-zinc-100 text-zinc-900 transition hover:bg-zinc-900 hover:text-white"
+                        aria-label="상담 신청"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ CONTACT ============ */}
+      <section id="contact" className="bg-[var(--color-zinc-surface)] px-2 pb-3 sm:px-3 sm:pb-4">
+        <div className="grain relative overflow-hidden rounded-[2.5rem] bg-[#0a0a0a] px-6 py-20 md:px-12 md:py-28">
+          <div aria-hidden className="grain-overlay rounded-[2.5rem]" />
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(60% 50% at 80% 0%, rgba(52,211,153,0.15), transparent 60%), linear-gradient(180deg, transparent, rgba(0,0,0,0.6))",
+            }}
+          />
+          <div className="relative mx-auto grid max-w-[1500px] gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+            <div className="text-white">
+              <span className="eyebrow text-white/50">Get in touch</span>
+              <h2 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
+                상담 신청.<br />
+                <span className="text-white/50">1~2일 안에 답변드립니다.</span>
+              </h2>
+              <p className="mt-6 max-w-md text-base font-light text-white/65">
+                양식을 채워주시면 지도사가 사전 상담 후 일정을 잡아드립니다.
+                긴급한 사안은 전화 상담이 가장 빠릅니다.
+              </p>
+
+              <ul className="mt-10 space-y-4 text-[15px] text-white/85">
+                <li className="flex items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10">
+                    <Phone className="h-4 w-4 text-[var(--color-emerald)]" />
+                  </span>
+                  <div>
+                    <a href="tel:041-521-5000" className="font-semibold text-white hover:underline">041-521-5000</a>
+                    <div className="text-sm text-white/55">평일 09:00 ~ 18:00</div>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10">
+                    <Mail className="h-4 w-4 text-[var(--color-emerald)]" />
+                  </span>
+                  <div>hong.gildong@cheonan.go.kr</div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10">
+                    <MapPin className="h-4 w-4 text-[var(--color-emerald)]" />
+                  </span>
+                  <div>충청남도 천안시 동남구 풍세면 풍세로 706<br />천안시농업기술센터</div>
+                </li>
+              </ul>
+            </div>
+
+            {/* Glass form card */}
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="glass-strong rounded-3xl p-6 text-white shadow-2xl md:p-9"
+            >
+              <div className="grid gap-5">
+                <div className="grid gap-2">
+                  <Label htmlFor="name" className="text-sm text-white/80">성함 *</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="홍길동"
+                    aria-invalid={!!errors.name}
+                    className={cn(
+                      "h-14 rounded-xl border-white/15 bg-white/5 text-base text-white placeholder:text-white/40 focus-visible:border-[var(--color-emerald)] focus-visible:ring-[var(--color-emerald)]/40 md:text-base",
+                      errors.name && "border-destructive/80",
+                    )}
+                  />
+                  {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="phone" className="text-sm text-white/80">연락처 *</Label>
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    value={formData.phone}
+                    onChange={handlePhoneChange}
+                    placeholder="010-0000-0000"
+                    aria-invalid={!!errors.phone}
+                    className={cn(
+                      "h-14 rounded-xl border-white/15 bg-white/5 text-base text-white placeholder:text-white/40 focus-visible:border-[var(--color-emerald)] focus-visible:ring-[var(--color-emerald)]/40 md:text-base",
+                      errors.phone && "border-destructive/80",
+                    )}
+                  />
+                  {errors.phone && <p className="text-sm text-destructive">{errors.phone}</p>}
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="crop" className="text-sm text-white/80">재배 작물</Label>
+                  <Input
+                    id="crop"
+                    name="crop"
+                    value={formData.crop}
+                    onChange={handleChange}
+                    placeholder="예) 배, 토마토, 벼"
+                    className="h-14 rounded-xl border-white/15 bg-white/5 text-base text-white placeholder:text-white/40 focus-visible:border-[var(--color-emerald)] focus-visible:ring-[var(--color-emerald)]/40 md:text-base"
+                  />
+                </div>
+                <div className="grid gap-3">
+                  <Label className="text-sm text-white/80">상담 유형</Label>
+                  <RadioGroup
+                    value={consultType}
+                    onValueChange={setConsultType}
+                    name="consultType"
+                    className="grid gap-2 sm:grid-cols-3"
+                  >
+                    {[
+                      { v: "visit", l: "현장 방문" },
+                      { v: "center", l: "센터 내방" },
+                      { v: "phone", l: "전화 상담" },
+                    ].map((o) => (
+                      <label
+                        key={o.v}
+                        htmlFor={`type-${o.v}`}
+                        className={cn(
+                          "flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm transition hover:bg-white/10",
+                          consultType === o.v && "border-[var(--color-emerald)] bg-[var(--color-emerald)]/10",
+                        )}
+                      >
+                        <RadioGroupItem value={o.v} id={`type-${o.v}`} className="border-white/40 text-[var(--color-emerald)]" />
+                        <span>{o.l}</span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="message" className="text-sm text-white/80">상담 내용</Label>
+                  <Textarea
+                    id="message"
+                    name="message"
+                    rows={5}
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="현재 농가 상황이나 궁금한 점을 자유롭게 적어 주세요."
+                    className="rounded-xl border-white/15 bg-white/5 text-base text-white placeholder:text-white/40 focus-visible:border-[var(--color-emerald)] focus-visible:ring-[var(--color-emerald)]/40 md:text-base"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  className="group mt-2 inline-flex h-14 w-full items-center justify-between gap-3 rounded-full bg-white pl-6 pr-2 text-base font-medium text-zinc-900 transition hover:scale-[1.02] hover:bg-white"
+                >
+                  상담 신청서 보내기
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
+                    <ArrowUpRight className="h-5 w-5" />
+                  </span>
+                </Button>
+                <p className="flex items-center gap-2 text-xs text-white/55">
+                  <Clock className="h-3.5 w-3.5" /> 영업일 기준 1~2일 내 회신드립니다.
+                </p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ FOOTER ============ */}
+      <footer className="bg-black px-2 pb-2 sm:px-3 sm:pb-3">
+        <div className="rounded-[2.5rem] bg-[#0a0a0a] px-6 py-14 text-white md:px-12">
+          <div className="mx-auto grid max-w-[1500px] gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+            <div>
+              <div className="flex items-center gap-2 text-base font-semibold">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-emerald)] text-zinc-950">
+                  <Sprout className="h-4 w-4" />
+                </span>
+                천안시농업기술센터
+              </div>
+              <p className="mt-4 max-w-sm text-sm font-light leading-relaxed text-white/55">
+                현장 중심 컨설팅으로 천안 농업의 미래를 함께 만들어 갑니다.
+                농업 모바일 컨설턴트 홍길동.
+              </p>
+            </div>
+            <div className="text-sm text-white/70">
+              <div className="eyebrow text-white/40">주소</div>
+              <p className="mt-3 leading-relaxed">충청남도 천안시 동남구<br />풍세면 풍세로 706</p>
+            </div>
+            <div className="text-sm text-white/70">
+              <div className="eyebrow text-white/40">문의</div>
+              <p className="mt-3 leading-relaxed">
+                <a href="tel:041-521-5000" className="text-white hover:underline">041-521-5000</a><br />
+                hong.gildong@cheonan.go.kr<br />
+                평일 09:00 ~ 18:00
+              </p>
+            </div>
+          </div>
+          <div className="mx-auto mt-10 flex max-w-[1500px] flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center">
+            <p>© {new Date().getFullYear()} 천안시농업기술센터 · 농업 모바일 컨설턴트 홍길동.</p>
+            <p className="flex items-center gap-2"><Leaf className="h-3 w-3" /> Cheonan Agricultural Technology Center</p>
+          </div>
         </div>
       </footer>
 
-      {/* Floating direct call button */}
+      {/* Floating direct call (mobile) */}
       <a
         href="tel:041-521-5000"
-        className="fixed bottom-4 right-4 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-2 ring-primary-foreground/30 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring md:hidden"
+        className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-[var(--color-emerald)] text-zinc-950 shadow-[0_15px_40px_-10px_rgba(52,211,153,0.6)] ring-1 ring-white/30 transition hover:scale-110 md:hidden"
         aria-label="전화 상담하기"
       >
-        <Phone className="h-6 w-6" aria-hidden />
+        <Phone className="h-6 w-6" />
       </a>
     </main>
   );

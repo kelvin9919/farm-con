@@ -28,45 +28,50 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-cream: var(--cream);
-  --color-surface-alt: var(--surface-alt);
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
-  --font-display: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
+  --color-emerald: var(--emerald);
+  --color-zinc-ink: var(--zinc-ink);
+  --color-zinc-surface: var(--zinc-surface);
+  --font-sans: "Inter", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-display: "Inter", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Deep Olive Green #2F593A */
-  --primary: oklch(0.42 0.07 145);
-  --primary-foreground: oklch(0.99 0.005 100);
-  /* Soft Leaf Green #8EB057 */
-  --accent: oklch(0.72 0.13 125);
-  --accent-foreground: oklch(0.2 0.04 145);
+  --radius: 1rem;
 
-  --background: oklch(1 0 0);
-  /* Charcoal Black #1A202C */
-  --foreground: oklch(0.22 0.02 260);
+  /* Brand: Emerald highlight */
+  --primary: oklch(0.22 0.005 270);            /* zinc-900 ink */
+  --primary-foreground: oklch(0.985 0 0);
+  --emerald: oklch(0.78 0.16 162);              /* #34D399 */
+  --zinc-ink: oklch(0.22 0.005 270);            /* #18181B */
+  --zinc-surface: oklch(0.96 0.002 270);        /* #F4F4F5 */
+
+  --background: oklch(0.96 0.002 270);
+  --foreground: oklch(0.18 0.005 270);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 260);
+  --card-foreground: oklch(0.18 0.005 270);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 260);
-  --secondary: oklch(0.96 0.02 125);
-  --secondary-foreground: oklch(0.30 0.05 145);
-  --muted: oklch(0.97 0.01 125);
-  /* Muted Dark Gray #4A5568 */
-  --muted-foreground: oklch(0.45 0.02 260);
-  --destructive: oklch(0.55 0.22 27);
+  --popover-foreground: oklch(0.18 0.005 270);
+  --secondary: oklch(0.94 0.003 270);
+  --secondary-foreground: oklch(0.22 0.005 270);
+  --muted: oklch(0.94 0.003 270);
+  --muted-foreground: oklch(0.55 0.005 270);    /* zinc-500 */
+  --accent: oklch(0.78 0.16 162);
+  --accent-foreground: oklch(0.18 0.02 162);
+  --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.005 250);
-  --input: oklch(0.93 0.005 250);
-  --ring: oklch(0.42 0.07 145);
-  --cream: oklch(0.98 0.02 95);
-  /* Section alternation: light warm gray-green #F8FAF0 */
-  --surface-alt: oklch(0.98 0.015 115);
+  --border: oklch(0.90 0.003 270);
+  --input: oklch(0.92 0.003 270);
+  --ring: oklch(0.78 0.16 162);
+}
 
-  --shadow-soft: 0 4px 20px -6px oklch(0.42 0.07 145 / 0.18);
-  --shadow-card: 0 4px 6px -1px oklch(0.22 0.02 260 / 0.05);
-  --gradient-hero: linear-gradient(135deg, oklch(0.42 0.07 145) 0%, oklch(0.50 0.09 135) 100%);
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
 @layer base {
@@ -75,25 +80,73 @@
   }
   html {
     scroll-behavior: smooth;
+    background: #000;
   }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-size: 17px;
-    line-height: 1.7;
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   @media (min-width: 768px) {
-    body { font-size: 18px; }
+    body { font-size: 17px; }
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    font-weight: 600;
     word-break: keep-all;
-    color: var(--color-foreground);
   }
-  h1, h2 {
-    text-wrap: balance;
-  }
+  h1 { letter-spacing: -0.05em; font-weight: 700; }
+}
+
+@utility glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@utility glass-strong {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@utility glass-light {
+  background: rgba(24, 24, 27, 0.04);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(24, 24, 27, 0.06);
+}
+
+@utility eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+@utility animate-fade-up {
+  animation: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility animate-bounce-soft {
+  animation: float-bounce 2.6s ease-in-out infinite;
+}
+
+@utility grain {
+  position: relative;
+}
+@utility grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px;
 }

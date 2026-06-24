@@ -341,7 +341,7 @@ function Index() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="message" className="text-base">상담 내용</Label>
-                <Textarea id="message" name="message" value={formData.message} onChange={handleChange} rows={5} placeholder="현재 농가 상황이나 궁금한 점을 자유롭게 적어 주세요." className="text-base" />
+                <Textarea id="message" name="message" value={formData.message} onChange={handleChange} rows={5} placeholder="현재 농가 상황이나 궁금한 점을 자유롭게 적어 주세요." className="text-base md:text-base" />
               </div>
               <Button type="submit" size="lg" className="h-14 w-full text-base font-semibold sm:w-auto">
                 상담 신청서 보내기

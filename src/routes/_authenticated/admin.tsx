@@ -1,0 +1,308 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  getAdminStatus,
+  claimFirstAdmin,
+  listConsultations,
+  updateConsultationStatus,
+  deleteConsultation,
+  upsertCmsItem,
+  deleteCmsItem,
+} from "@/lib/admin.functions";
+import { getCmsContent } from "@/lib/cms.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { Trash2, LogOut, Download } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({ meta: [{ title: "관리자 | 농업컨설팅" }] }),
+  component: AdminPage,
+});
+
+const STATUS_LABEL: Record<string, string> = {
+  new: "신규", in_progress: "진행중", done: "완료",
+};
+const CONSULT_LABEL: Record<string, string> = {
+  visit: "현장 방문", center: "센터 내방", phone: "전화 상담",
+};
+
+function AdminPage() {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const statusFn = useServerFn(getAdminStatus);
+  const claimFn = useServerFn(claimFirstAdmin);
+
+  const status = useQuery({ queryKey: ["admin-status"], queryFn: () => statusFn() });
+  const claim = useMutation({
+    mutationFn: () => claimFn(),
+    onSuccess: () => { toast.success("관리자 권한이 부여되었습니다."); qc.invalidateQueries(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth" });
+  }
+
+  if (status.isLoading) {
+    return <div className="min-h-screen bg-zinc-950 p-10 text-white">불러오는 중...</div>;
+  }
+
+  if (!status.data?.isAdmin) {
+    return (
+      <main className="min-h-screen bg-zinc-950 px-4 py-16 text-white">
+        <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-white/5 p-8">
+          <h1 className="text-2xl font-bold">관리자 권한 없음</h1>
+          {!status.data?.adminExists ? (
+            <>
+              <p className="mt-3 text-white/70">아직 관리자가 없습니다. 첫 관리자로 등록하시겠습니까?</p>
+              <Button onClick={() => claim.mutate()} disabled={claim.isPending} className="mt-6 w-full h-12">
+                {claim.isPending ? "처리 중..." : "첫 관리자로 등록"}
+              </Button>
+            </>
+          ) : (
+            <p className="mt-3 text-white/70">이 계정은 관리자 권한이 없습니다. 기존 관리자에게 권한 부여를 요청하세요.</p>
+          )}
+          <Button variant="outline" onClick={signOut} className="mt-3 w-full h-12 text-zinc-900">
+            로그아웃
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-zinc-50 px-4 py-10">
+      <div className="mx-auto max-w-6xl">
+        <header className="flex items-center justify-between">
+          <div>
+            <Link to="/" className="text-sm text-zinc-500 hover:text-zinc-900">← 사이트로</Link>
+            <h1 className="mt-2 text-3xl font-bold">관리자 대시보드</h1>
+          </div>
+          <Button variant="outline" onClick={signOut}>
+            <LogOut className="mr-2 h-4 w-4" /> 로그아웃
+          </Button>
+        </header>
+
+        <Tabs defaultValue="requests" className="mt-8">
+          <TabsList>
+            <TabsTrigger value="requests">상담 신청</TabsTrigger>
+            <TabsTrigger value="services">서비스</TabsTrigger>
+            <TabsTrigger value="stats">통계</TabsTrigger>
+            <TabsTrigger value="testimonials">후기</TabsTrigger>
+          </TabsList>
+          <TabsContent value="requests"><RequestsPanel /></TabsContent>
+          <TabsContent value="services"><CmsPanel table="services" fields={[{ k: "title", label: "제목" }, { k: "description", label: "설명", textarea: true }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
+          <TabsContent value="stats"><CmsPanel table="stats" fields={[{ k: "label", label: "라벨" }, { k: "value", label: "값" }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
+          <TabsContent value="testimonials"><CmsPanel table="testimonials" fields={[{ k: "author", label: "작성자" }, { k: "quote", label: "후기", textarea: true }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
+        </Tabs>
+      </div>
+    </main>
+  );
+}
+
+function RequestsPanel() {
+  const qc = useQueryClient();
+  const listFn = useServerFn(listConsultations);
+  const updFn = useServerFn(updateConsultationStatus);
+  const delFn = useServerFn(deleteConsultation);
+  const q = useQuery({ queryKey: ["consultations"], queryFn: () => listFn() });
+
+  const upd = useMutation({
+    mutationFn: (v: { id: string; status: "new" | "in_progress" | "done" }) => updFn({ data: v }),
+    onSuccess: () => { toast.success("상태가 변경되었습니다."); qc.invalidateQueries({ queryKey: ["consultations"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const del = useMutation({
+    mutationFn: (id: string) => delFn({ data: { id } }),
+    onSuccess: () => { toast.success("삭제되었습니다."); qc.invalidateQueries({ queryKey: ["consultations"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  function exportCsv() {
+    const rows = q.data ?? [];
+    const header = ["접수일", "성함", "연락처", "작물", "상담유형", "상태", "내용"];
+    const csv = [
+      header.join(","),
+      ...rows.map((r: any) =>
+        [
+          new Date(r.created_at).toLocaleString("ko-KR"),
+          r.name, r.phone, r.crop ?? "",
+          CONSULT_LABEL[r.consult_type] ?? r.consult_type,
+          STATUS_LABEL[r.status] ?? r.status,
+          (r.message ?? "").replace(/\n/g, " "),
+        ].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","),
+      ),
+    ].join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `consultations-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+  }
+
+  if (q.isLoading) return <p className="mt-6">불러오는 중...</p>;
+  const rows = q.data ?? [];
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-zinc-500">총 {rows.length}건</p>
+        <Button onClick={exportCsv} variant="outline" size="sm">
+          <Download className="mr-2 h-4 w-4" /> CSV 내보내기
+        </Button>
+      </div>
+      <div className="overflow-x-auto rounded-xl border bg-white">
+        <table className="w-full text-sm">
+          <thead className="bg-zinc-50 text-left text-zinc-600">
+            <tr>
+              <th className="p-3">접수일</th>
+              <th className="p-3">성함</th>
+              <th className="p-3">연락처</th>
+              <th className="p-3">작물</th>
+              <th className="p-3">유형</th>
+              <th className="p-3">내용</th>
+              <th className="p-3">상태</th>
+              <th className="p-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && (
+              <tr><td colSpan={8} className="p-6 text-center text-zinc-400">신청 내역이 없습니다.</td></tr>
+            )}
+            {rows.map((r: any) => (
+              <tr key={r.id} className="border-t align-top">
+                <td className="p-3 whitespace-nowrap text-zinc-500">{new Date(r.created_at).toLocaleString("ko-KR")}</td>
+                <td className="p-3 font-medium">{r.name}</td>
+                <td className="p-3"><a href={`tel:${r.phone}`} className="text-emerald-700 hover:underline">{r.phone}</a></td>
+                <td className="p-3">{r.crop ?? "-"}</td>
+                <td className="p-3">{CONSULT_LABEL[r.consult_type]}</td>
+                <td className="p-3 max-w-sm whitespace-pre-wrap text-zinc-600">{r.message ?? "-"}</td>
+                <td className="p-3">
+                  <Select value={r.status} onValueChange={(v) => upd.mutate({ id: r.id, status: v as any })}>
+                    <SelectTrigger className="h-9 w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="new">신규</SelectItem>
+                      <SelectItem value="in_progress">진행중</SelectItem>
+                      <SelectItem value="done">완료</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </td>
+                <td className="p-3">
+                  <Button variant="ghost" size="icon" onClick={() => confirm("삭제하시겠습니까?") && del.mutate(r.id)}>
+                    <Trash2 className="h-4 w-4 text-red-600" />
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+type Field = { k: string; label: string; textarea?: boolean; number?: boolean };
+
+function CmsPanel({ table, fields }: { table: "services" | "stats" | "testimonials"; fields: Field[] }) {
+  const qc = useQueryClient();
+  const cmsFn = useServerFn(getCmsContent);
+  const upsertFn = useServerFn(upsertCmsItem);
+  const delFn = useServerFn(deleteCmsItem);
+  const q = useQuery({ queryKey: ["cms"], queryFn: () => cmsFn() });
+  const items: any[] = (q.data as any)?.[table] ?? [];
+
+  const [editing, setEditing] = useState<Record<string, any> | null>(null);
+
+  const save = useMutation({
+    mutationFn: (vals: Record<string, any>) => {
+      const { id, ...rest } = vals;
+      return upsertFn({ data: { table, id, values: rest } });
+    },
+    onSuccess: () => { toast.success("저장되었습니다."); setEditing(null); qc.invalidateQueries({ queryKey: ["cms"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const del = useMutation({
+    mutationFn: (id: string) => delFn({ data: { table, id } }),
+    onSuccess: () => { toast.success("삭제되었습니다."); qc.invalidateQueries({ queryKey: ["cms"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  function emptyItem() {
+    const o: Record<string, any> = {};
+    fields.forEach((f) => (o[f.k] = f.number ? 0 : ""));
+    return o;
+  }
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="flex justify-end">
+        <Button onClick={() => setEditing(emptyItem())}>+ 새 항목</Button>
+      </div>
+      <div className="grid gap-3">
+        {items.map((it) => (
+          <div key={it.id} className="rounded-xl border bg-white p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                {fields.map((f) => (
+                  <div key={f.k} className="text-sm">
+                    <span className="text-zinc-400">{f.label}: </span>
+                    <span className="text-zinc-800">{String(it[f.k] ?? "")}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => setEditing(it)}>편집</Button>
+                <Button variant="ghost" size="icon" onClick={() => confirm("삭제하시겠습니까?") && del.mutate(it.id)}>
+                  <Trash2 className="h-4 w-4 text-red-600" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={() => setEditing(null)}>
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-bold">{editing.id ? "편집" : "새 항목"}</h3>
+            <div className="mt-4 space-y-4">
+              {fields.map((f) => (
+                <div key={f.k}>
+                  <Label>{f.label}</Label>
+                  {f.textarea ? (
+                    <Textarea
+                      value={editing[f.k] ?? ""}
+                      onChange={(e) => setEditing({ ...editing, [f.k]: e.target.value })}
+                      className="mt-2"
+                      rows={4}
+                    />
+                  ) : (
+                    <Input
+                      type={f.number ? "number" : "text"}
+                      value={editing[f.k] ?? ""}
+                      onChange={(e) => setEditing({ ...editing, [f.k]: f.number ? Number(e.target.value) : e.target.value })}
+                      className="mt-2"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditing(null)}>취소</Button>
+              <Button onClick={() => save.mutate(editing)} disabled={save.isPending}>저장</Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

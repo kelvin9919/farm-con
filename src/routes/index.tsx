@@ -314,7 +314,7 @@ function Index() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="crop" className="text-base">재배 작물</Label>
-                <Input id="crop" name="crop" value={formData.crop} onChange={handleChange} placeholder="예) 배, 토마토, 벼" className="h-12 text-base" />
+                <Input id="crop" name="crop" value={formData.crop} onChange={handleChange} placeholder="예) 배, 토마토, 벼" className="h-12 text-base md:text-base" />
               </div>
               <div className="grid gap-3">
                 <Label className="text-base">상담 유형</Label>

@@ -29,8 +29,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-cream: var(--cream);
-  --font-sans: "Noto Sans KR", system-ui, sans-serif;
-  --font-display: "Noto Serif KR", serif;
+  --color-surface-alt: var(--surface-alt);
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
+  --font-display: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Inter", system-ui, sans-serif;
 }
 
 :root {
@@ -43,23 +44,28 @@
   --accent-foreground: oklch(0.2 0.04 145);
 
   --background: oklch(1 0 0);
-  --foreground: oklch(0.20 0.02 145);
+  /* Charcoal Black #1A202C */
+  --foreground: oklch(0.22 0.02 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.20 0.02 145);
+  --card-foreground: oklch(0.22 0.02 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.20 0.02 145);
+  --popover-foreground: oklch(0.22 0.02 260);
   --secondary: oklch(0.96 0.02 125);
   --secondary-foreground: oklch(0.30 0.05 145);
   --muted: oklch(0.97 0.01 125);
-  --muted-foreground: oklch(0.45 0.02 145);
+  /* Muted Dark Gray #4A5568 */
+  --muted-foreground: oklch(0.45 0.02 260);
   --destructive: oklch(0.55 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.90 0.02 125);
-  --input: oklch(0.92 0.015 125);
+  --border: oklch(0.92 0.005 250);
+  --input: oklch(0.93 0.005 250);
   --ring: oklch(0.42 0.07 145);
   --cream: oklch(0.98 0.02 95);
+  /* Section alternation: light warm gray-green #F8FAF0 */
+  --surface-alt: oklch(0.98 0.015 115);
 
-  --shadow-soft: 0 4px 20px -6px oklch(0.42 0.07 145 / 0.15);
+  --shadow-soft: 0 4px 20px -6px oklch(0.42 0.07 145 / 0.18);
+  --shadow-card: 0 4px 6px -1px oklch(0.22 0.02 260 / 0.05);
   --gradient-hero: linear-gradient(135deg, oklch(0.42 0.07 145) 0%, oklch(0.50 0.09 135) 100%);
 }
 
@@ -78,10 +84,14 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 {
+  @media (min-width: 768px) {
+    body { font-size: 18px; }
+  }
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
     word-break: keep-all;
+    color: var(--color-foreground);
   }
   h1, h2 {
     text-wrap: balance;

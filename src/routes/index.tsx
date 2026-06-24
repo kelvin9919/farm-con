@@ -136,7 +136,7 @@ function Index() {
               <Leaf className="h-4 w-4" aria-hidden />
               천안시농업기술센터 · 농업 모바일 컨설턴트
             </span>
-            <h1 className="mt-6 text-balance text-3xl font-bold leading-tight md:text-5xl lg:text-6xl">
+            <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.2] md:text-5xl">
               천안 농업의 내일을{" "}
               <br className="hidden sm:inline" />
               함께 고민합니다.
@@ -161,7 +161,7 @@ function Index() {
       <section id="services" className="mx-auto max-w-6xl px-5 py-20 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-accent-foreground/80">Services</p>
-          <h2 className="mt-2 text-3xl font-bold md:text-4xl">현장에서 바로 도움이 되는 컨설팅</h2>
+          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">현장에서 바로 도움이 되는 컨설팅</h2>
           <p className="mt-4 text-lg text-muted-foreground">
             오랜 현장 경험을 바탕으로, 농가의 상황에 꼭 맞는 해결책을 드립니다.
           </p>
@@ -197,10 +197,10 @@ function Index() {
       </section>
 
       {/* Stats */}
-      <section id="stats" className="bg-secondary/60 py-20 md:py-24">
+      <section id="stats" className="bg-[var(--surface-alt)] py-20 md:py-24">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold md:text-4xl">숫자로 보는 컨설팅 성과</h2>
+            <h2 className="text-3xl font-extrabold md:text-4xl">숫자로 보는 컨설팅 성과</h2>
             <p className="mt-4 text-lg text-muted-foreground">천안 지역 농가와 함께 이뤄낸 결과입니다.</p>
           </div>
 
@@ -225,7 +225,7 @@ function Index() {
       <section id="testimonials" className="mx-auto max-w-6xl px-5 py-20 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-accent-foreground/80">Voices</p>
-          <h2 className="mt-2 text-3xl font-bold md:text-4xl">현장의 목소리</h2>
+          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">현장의 목소리</h2>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -253,10 +253,10 @@ function Index() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="bg-secondary/60 py-20 md:py-24">
+      <section id="contact" className="bg-[var(--surface-alt)] py-20 md:py-24">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <h2 className="text-3xl font-bold md:text-4xl">상담 신청하기</h2>
+            <h2 className="text-3xl font-extrabold md:text-4xl">상담 신청하기</h2>
             <p className="mt-4 text-lg text-muted-foreground">
               아래 양식을 작성해 주시면, 영업일 기준 1~2일 이내에 연락드립니다.
               전화 상담도 환영합니다.
@@ -292,7 +292,7 @@ function Index() {
                   onChange={handleChange}
                   aria-invalid={!!errors.name}
                   placeholder="홍길동"
-                  className={cn("h-12 text-base md:text-base", errors.name && "border-destructive focus-visible:ring-destructive")}
+                  className={cn("h-14 text-base md:text-lg", errors.name && "border-destructive focus-visible:ring-destructive")}
                 />
                 {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
               </div>
@@ -308,13 +308,13 @@ function Index() {
                   onChange={handlePhoneChange}
                   aria-invalid={!!errors.phone}
                   placeholder="010-0000-0000"
-                  className={cn("h-12 text-base md:text-base", errors.phone && "border-destructive focus-visible:ring-destructive")}
+                  className={cn("h-14 text-base md:text-lg", errors.phone && "border-destructive focus-visible:ring-destructive")}
                 />
                 {errors.phone && <p className="text-sm text-destructive">{errors.phone}</p>}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="crop" className="text-base">재배 작물</Label>
-                <Input id="crop" name="crop" value={formData.crop} onChange={handleChange} placeholder="예) 배, 토마토, 벼" className="h-12 text-base md:text-base" />
+                <Input id="crop" name="crop" value={formData.crop} onChange={handleChange} placeholder="예) 배, 토마토, 벼" className="h-14 text-base md:text-lg" />
               </div>
               <div className="grid gap-3">
                 <Label className="text-base">상담 유형</Label>

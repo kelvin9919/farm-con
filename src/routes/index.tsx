@@ -503,26 +503,23 @@ function Index() {
             </div>
 
             <div className="mt-12 grid gap-4 md:grid-cols-3">
-              {[
-                {
-                  img: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80",
-                  q: "올해 병해충 때문에 막막했는데, 홍길동 지도사님이 직접 찾아와 방제 타이밍을 짚어주신 덕분에 위기를 넘겼습니다.",
-                  n: "김OO 씨",
-                  r: "성환읍 · 배 농가",
-                },
-                {
-                  img: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1200&q=80",
-                  q: "귀농 후 작물 선택이 고민이었는데, 데이터 기반으로 천안 기후에 맞는 품종을 추천해 주셔서 큰 도움이 됐습니다.",
-                  n: "박OO 씨",
-                  r: "입장면 · 청년농부",
-                },
-                {
-                  img: "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1200&q=80",
-                  q: "스마트팜 공모사업 매칭부터 운영까지, 막연하던 것들이 한 줄로 정리됐습니다. 다음 시즌이 기대됩니다.",
-                  n: "정OO 씨",
-                  r: "병천면 · 시설농가",
-                },
-              ].map((c) => (
+              {(() => {
+                const imgs = [
+                  "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80",
+                  "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1200&q=80",
+                  "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1200&q=80",
+                ];
+                const fallback = [
+                  { q: "올해 병해충 때문에 막막했는데, 홍길동 지도사님이 직접 찾아와 방제 타이밍을 짚어주신 덕분에 위기를 넘겼습니다.", n: "김OO 씨", r: "성환읍 · 배 농가" },
+                  { q: "귀농 후 작물 선택이 고민이었는데, 데이터 기반으로 천안 기후에 맞는 품종을 추천해 주셔서 큰 도움이 됐습니다.", n: "박OO 씨", r: "입장면 · 청년농부" },
+                  { q: "스마트팜 공모사업 매칭부터 운영까지, 막연하던 것들이 한 줄로 정리됐습니다.", n: "정OO 씨", r: "병천면 · 시설농가" },
+                ];
+                const items = (cms.data?.testimonials?.length
+                  ? cms.data.testimonials.map((t: any) => ({ q: t.quote, n: t.author, r: "" }))
+                  : fallback
+                ).slice(0, 3);
+                return items.map((c: { q: string; n: string; r: string }, idx: number) => ({ ...c, img: imgs[idx] ?? imgs[0] }));
+              })().map((c) => (
                 <article
                   key={c.n}
                   className="group overflow-hidden rounded-[2rem] border border-zinc-100 bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(0,0,0,0.18)]"

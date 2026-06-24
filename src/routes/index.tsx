@@ -28,6 +28,9 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { toast } from "sonner";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useServerFn } from "@tanstack/react-start";
+import { submitConsultation, getCmsContent } from "@/lib/cms.functions";
+import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -52,10 +55,14 @@ function scrollToContact(e: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 function Index() {
-  const [consultType, setConsultType] = useState("visit");
+  const [consultType, setConsultType] = useState<"visit" | "center" | "phone">("visit");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [formData, setFormData] = useState({ name: "", phone: "", crop: "", message: "" });
   const [errors, setErrors] = useState({ name: "", phone: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const submit = useServerFn(submitConsultation);
+  const cmsFn = useServerFn(getCmsContent);
+  const cms = useQuery({ queryKey: ["cms-public"], queryFn: () => cmsFn() });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -66,7 +73,7 @@ function Index() {
     setFormData((p) => ({ ...p, phone: e.target.value.replace(/[^0-9-]/g, "") }));
     setErrors((p) => ({ ...p, phone: "" }));
   };
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const ne = {
       name: formData.name.trim() ? "" : "성함을 입력해 주세요.",
@@ -74,10 +81,26 @@ function Index() {
     };
     setErrors(ne);
     if (ne.name || ne.phone) return;
-    toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
-    setFormData({ name: "", phone: "", crop: "", message: "" });
-    setConsultType("visit");
-    setErrors({ name: "", phone: "" });
+    setSubmitting(true);
+    try {
+      await submit({
+        data: {
+          name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          crop: formData.crop.trim() || null,
+          consult_type: consultType,
+          message: formData.message.trim() || null,
+        },
+      });
+      toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
+      setFormData({ name: "", phone: "", crop: "", message: "" });
+      setConsultType("visit");
+      setErrors({ name: "", phone: "" });
+    } catch (err: any) {
+      toast.error(err.message ?? "전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const navLinks = [
@@ -230,11 +253,19 @@ function Index() {
 
             {/* Right: glass stat stack */}
             <aside className="mt-10 flex w-full max-w-md flex-row gap-3 lg:mt-0 lg:w-auto lg:flex-col">
-              {[
-                { v: "1,200+", l: "누적 농가 상담", i: Users },
-                { v: "500+", l: "현장 기술 지도", i: TrendingUp },
-                { v: "50+", l: "관내 협력 농가", i: Award },
-              ].map(({ v, l, i: Icon }, idx) => (
+              {(() => {
+                const icons = [Users, TrendingUp, Award];
+                const fallback = [
+                  { value: "1,200+", label: "누적 농가 상담" },
+                  { value: "500+", label: "현장 기술 지도" },
+                  { value: "50+", label: "관내 협력 농가" },
+                ];
+                const items = (cms.data?.stats?.length ? cms.data.stats : fallback).slice(0, 3);
+                return items.map((s: any, idx: number) => {
+                  const Icon = icons[idx] ?? Users;
+                  const v = s.value;
+                  const l = s.label;
+                  return (
                 <div
                   key={l}
                   className="glass animate-fade-up flex-1 rounded-3xl p-5 text-white lg:w-64"
@@ -247,7 +278,9 @@ function Index() {
                   <div className="mt-6 text-3xl font-semibold tracking-tight">{v}</div>
                   <div className="mt-1 text-sm text-white/60">{l}</div>
                 </div>
-              ))}
+                  );
+                });
+              })()}
             </aside>
           </div>
         </section>
@@ -332,11 +365,14 @@ function Index() {
 
               {/* Three core service cards */}
               <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  { t: "현장 맞춤형 영농 지도", d: "토양·병해충 진단과 방제 타이밍을 직접 잡아드립니다." },
-                  { t: "농업 경영 & 컨설팅", d: "공모사업 매칭, 스마트팜 도입, 소득 진단." },
-                  { t: "귀농·귀촌 초기 정착", d: "천안 기후에 맞는 작물 추천과 기초 교육." },
-                ].map((s) => (
+                {(cms.data?.services?.length
+                  ? cms.data.services.map((x: any) => ({ t: x.title, d: x.description }))
+                  : [
+                      { t: "현장 맞춤형 영농 지도", d: "토양·병해충 진단과 방제 타이밍을 직접 잡아드립니다." },
+                      { t: "농업 경영 & 컨설팅", d: "공모사업 매칭, 스마트팜 도입, 소득 진단." },
+                      { t: "귀농·귀촌 초기 정착", d: "천안 기후에 맞는 작물 추천과 기초 교육." },
+                    ]
+                ).map((s: { t: string; d: string }) => (
                   <div
                     key={s.t}
                     className="rounded-2xl border border-zinc-100 bg-white p-5 transition hover:-translate-y-1 hover:border-zinc-200 hover:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.12)]"
@@ -467,26 +503,23 @@ function Index() {
             </div>
 
             <div className="mt-12 grid gap-4 md:grid-cols-3">
-              {[
-                {
-                  img: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80",
-                  q: "올해 병해충 때문에 막막했는데, 홍길동 지도사님이 직접 찾아와 방제 타이밍을 짚어주신 덕분에 위기를 넘겼습니다.",
-                  n: "김OO 씨",
-                  r: "성환읍 · 배 농가",
-                },
-                {
-                  img: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1200&q=80",
-                  q: "귀농 후 작물 선택이 고민이었는데, 데이터 기반으로 천안 기후에 맞는 품종을 추천해 주셔서 큰 도움이 됐습니다.",
-                  n: "박OO 씨",
-                  r: "입장면 · 청년농부",
-                },
-                {
-                  img: "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1200&q=80",
-                  q: "스마트팜 공모사업 매칭부터 운영까지, 막연하던 것들이 한 줄로 정리됐습니다. 다음 시즌이 기대됩니다.",
-                  n: "정OO 씨",
-                  r: "병천면 · 시설농가",
-                },
-              ].map((c) => (
+              {(() => {
+                const imgs = [
+                  "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80",
+                  "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1200&q=80",
+                  "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1200&q=80",
+                ];
+                const fallback = [
+                  { q: "올해 병해충 때문에 막막했는데, 홍길동 지도사님이 직접 찾아와 방제 타이밍을 짚어주신 덕분에 위기를 넘겼습니다.", n: "김OO 씨", r: "성환읍 · 배 농가" },
+                  { q: "귀농 후 작물 선택이 고민이었는데, 데이터 기반으로 천안 기후에 맞는 품종을 추천해 주셔서 큰 도움이 됐습니다.", n: "박OO 씨", r: "입장면 · 청년농부" },
+                  { q: "스마트팜 공모사업 매칭부터 운영까지, 막연하던 것들이 한 줄로 정리됐습니다.", n: "정OO 씨", r: "병천면 · 시설농가" },
+                ];
+                const items = (cms.data?.testimonials?.length
+                  ? cms.data.testimonials.map((t: any) => ({ q: t.quote, n: t.author, r: "" }))
+                  : fallback
+                ).slice(0, 3);
+                return items.map((c: { q: string; n: string; r: string }, idx: number) => ({ ...c, img: imgs[idx] ?? imgs[0] }));
+              })().map((c) => (
                 <article
                   key={c.n}
                   className="group overflow-hidden rounded-[2rem] border border-zinc-100 bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(0,0,0,0.18)]"
@@ -625,7 +658,7 @@ function Index() {
                   <Label className="text-base text-white/80">상담 유형</Label>
                   <RadioGroup
                     value={consultType}
-                    onValueChange={setConsultType}
+                    onValueChange={(v) => setConsultType(v as "visit" | "center" | "phone")}
                     name="consultType"
                     className="grid gap-2 sm:grid-cols-3"
                   >
@@ -663,9 +696,10 @@ function Index() {
 
                 <Button
                   type="submit"
+                  disabled={submitting}
                   className="group mt-2 inline-flex h-14 w-full items-center justify-between gap-3 rounded-full bg-white pl-6 pr-2 text-base font-medium text-zinc-900 transition hover:scale-[1.02] hover:bg-white"
                 >
-                  상담 신청서 보내기
+                  {submitting ? "전송 중..." : "상담 신청서 보내기"}
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
                     <ArrowUpRight className="h-5 w-5" />
                   </span>
@@ -710,7 +744,10 @@ function Index() {
           </div>
           <div className="mx-auto mt-10 flex max-w-[1500px] flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} 천안시농업기술센터 · 농업 모바일 컨설턴트 홍길동.</p>
-            <p className="flex items-center gap-2"><Leaf className="h-3 w-3" /> Cheonan Agricultural Technology Center</p>
+            <p className="flex items-center gap-3">
+              <a href="/admin" className="hover:text-white/70">관리자</a>
+              <span className="flex items-center gap-2"><Leaf className="h-3 w-3" /> Cheonan Agricultural Technology Center</span>
+            </p>
           </div>
         </div>
       </footer>

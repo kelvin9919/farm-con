@@ -645,7 +645,7 @@ function Index() {
                   <Label className="text-base text-white/80">상담 유형</Label>
                   <RadioGroup
                     value={consultType}
-                    onValueChange={setConsultType}
+                    onValueChange={(v) => setConsultType(v as "visit" | "center" | "phone")}
                     name="consultType"
                     className="grid gap-2 sm:grid-cols-3"
                   >

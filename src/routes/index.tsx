@@ -107,7 +107,7 @@ function Index() {
               <a
                 key={l.href}
                 href={l.href}
-                className="rounded-full px-4 py-2 text-sm text-white/80 transition hover:bg-white/10 hover:text-white"
+                className="rounded-full px-4 py-2 text-base font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
               >
                 {l.label}
               </a>
@@ -198,12 +198,12 @@ function Index() {
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-emerald)]" />
                 <span className="eyebrow text-white/80">Cheonan · Agri Consultant</span>
               </div>
-              <h1 className="mt-7 max-w-[14ch] text-[12vw] font-semibold sm:text-[8vw] lg:text-[5.2rem] xl:text-[6rem]">
+              <h1 className="mt-7 max-w-[14ch] text-[36px] font-extrabold leading-[1.2] md:text-[48px]">
                 천안 농업의<br />
                 <span className="text-white/60">내일을 함께</span><br />
                 고민합니다.
               </h1>
-              <p className="mt-7 max-w-xl text-base font-light text-white/70 sm:text-lg">
+              <p className="mt-7 max-w-xl text-base leading-[1.7] text-white/70 md:text-[17px]">
                 현장 진단부터 스마트팜 도입, 경영 컨설팅까지.
                 30년 경력의 농업 모바일 컨설턴트 <span className="text-white">홍길동</span>이
                 직접 농가를 찾아 답을 드립니다.
@@ -212,7 +212,7 @@ function Index() {
                 <a
                   href="#contact"
                   onClick={scrollToContact}
-                  className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-[15px] font-medium text-zinc-900 transition hover:scale-[1.04]"
+                  className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 text-base font-bold text-zinc-900 transition hover:scale-[1.04]"
                 >
                   지금 바로 농업 상담 신청하기
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
@@ -221,7 +221,7 @@ function Index() {
                 </a>
                 <a
                   href="#services"
-                  className="rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium text-white/90 transition hover:border-white/40 hover:bg-white/5"
+                  className="rounded-full border border-white/20 px-6 py-3 text-base font-bold text-white/90 transition hover:border-white/40 hover:bg-white/5"
                 >
                   서비스 살펴보기
                 </a>
@@ -260,16 +260,16 @@ function Index() {
             {/* Left: sticky header */}
             <div className="lg:sticky lg:top-32 lg:self-start">
               <span className="eyebrow text-zinc-500">Services / 03</span>
-              <h2 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
+              <h2 className="mt-4 text-[26px] font-bold leading-[1.25] md:text-[32px]">
                 현장에서<br />바로 통하는<br />
                 <span className="text-zinc-400">컨설팅 시스템.</span>
               </h2>
-              <p className="mt-6 max-w-md text-base font-light leading-relaxed text-zinc-500">
+              <p className="mt-6 max-w-md text-base leading-[1.7] text-zinc-500">
                 작물·토양·경영, 세 가지 축으로 농가의 문제를 진단합니다.
                 각 분야 30년 현장 데이터가 기준입니다.
               </p>
 
-              <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-7 sm:max-w-md">
+              <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-7 sm:grid-cols-2 sm:max-w-md">
                 {[
                   { i: ScanLine, t: "토양 / 병해충 진단" },
                   { i: Tractor, t: "재배 기술 지도" },
@@ -282,7 +282,7 @@ function Index() {
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-900">
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
-                    <span className="pt-1.5 text-sm font-medium text-zinc-700">{t}</span>
+                    <span className="pt-1.5 text-base font-medium leading-[1.7] text-zinc-700">{t}</span>
                   </div>
                 ))}
               </div>
@@ -342,8 +342,8 @@ function Index() {
                     className="rounded-2xl border border-zinc-100 bg-white p-5 transition hover:-translate-y-1 hover:border-zinc-200 hover:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.12)]"
                   >
                     <CheckCircle2 className="h-4 w-4 text-[var(--color-emerald)]" aria-hidden />
-                    <h3 className="mt-3 text-base font-semibold tracking-tight">{s.t}</h3>
-                    <p className="mt-2 text-sm font-light leading-relaxed text-zinc-500">{s.d}</p>
+                    <h3 className="mt-3 text-[20px] font-bold leading-[1.3] md:text-[22px]">{s.t}</h3>
+                    <p className="mt-2 text-base leading-[1.7] text-zinc-500">{s.d}</p>
                   </div>
                 ))}
               </div>
@@ -370,10 +370,10 @@ function Index() {
           <div className="relative mx-auto grid max-w-[1500px] gap-12 lg:grid-cols-2 lg:gap-20">
             <div className="text-white">
               <span className="eyebrow text-white/50">How it works</span>
-              <h2 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
+              <h2 className="mt-4 text-[26px] font-bold leading-[1.25] md:text-[32px]">
                 상담은 단순하게,<br />결과는 분명하게.
               </h2>
-              <p className="mt-5 max-w-md text-base font-light text-white/60">
+              <p className="mt-5 max-w-md text-base leading-[1.7] text-white/60">
                 신청부터 현장 방문, 후속 지원까지 한 사이클.
                 과정은 짧고, 농가가 얻는 답은 길게 갑니다.
               </p>
@@ -391,8 +391,8 @@ function Index() {
                     <div className="flex items-start gap-5">
                       <span className="text-2xl font-semibold tabular-nums text-[var(--color-emerald)]">{s.n}</span>
                       <div>
-                        <h3 className="text-lg font-semibold text-white">{s.t}</h3>
-                        <p className="mt-1 text-sm font-light text-white/60">{s.d}</p>
+                        <h3 className="text-[20px] font-bold leading-[1.3] text-white md:text-[22px]">{s.t}</h3>
+                        <p className="mt-1 text-base leading-[1.7] text-white/60">{s.d}</p>
                       </div>
                     </div>
                   </li>
@@ -450,14 +450,14 @@ function Index() {
             <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <span className="eyebrow text-zinc-500">Voices from the field</span>
-                <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
+                <h2 className="mt-3 text-[26px] font-bold leading-[1.25] md:text-[32px]">
                   농가의 말이<br />가장 정확합니다.
                 </h2>
               </div>
               <a
                 href="#contact"
                 onClick={scrollToContact}
-                className="group inline-flex items-center gap-3 rounded-full bg-zinc-900 py-2 pl-5 pr-1.5 text-sm font-medium text-white transition hover:scale-[1.03]"
+                className="group inline-flex items-center gap-3 rounded-full bg-zinc-900 py-2 pl-5 pr-1.5 text-base font-bold text-white transition hover:scale-[1.03]"
               >
                 내 농가도 신청
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-zinc-900 transition group-hover:bg-zinc-200">
@@ -497,11 +497,11 @@ function Index() {
                     <span className="absolute bottom-3 left-4 eyebrow text-white/80">Testimonial</span>
                   </div>
                   <div className="p-6">
-                    <p className="text-[15px] leading-relaxed text-zinc-700">“{c.q}”</p>
+                    <p className="text-base leading-[1.7] text-zinc-700">“{c.q}”</p>
                     <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4">
                       <div>
-                        <div className="text-sm font-semibold text-zinc-900">{c.n}</div>
-                        <div className="text-xs text-zinc-500">{c.r}</div>
+                        <div className="text-base font-bold text-zinc-900">{c.n}</div>
+                        <div className="text-base text-zinc-500">{c.r}</div>
                       </div>
                       <a
                         href="#contact"
@@ -535,23 +535,23 @@ function Index() {
           <div className="relative mx-auto grid max-w-[1500px] gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
             <div className="text-white">
               <span className="eyebrow text-white/50">Get in touch</span>
-              <h2 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
+              <h2 className="mt-4 text-[26px] font-bold leading-[1.25] md:text-[32px]">
                 상담 신청.<br />
                 <span className="text-white/50">1~2일 안에 답변드립니다.</span>
               </h2>
-              <p className="mt-6 max-w-md text-base font-light text-white/65">
+              <p className="mt-6 max-w-md text-base leading-[1.7] text-white/65">
                 양식을 채워주시면 지도사가 사전 상담 후 일정을 잡아드립니다.
                 긴급한 사안은 전화 상담이 가장 빠릅니다.
               </p>
 
-              <ul className="mt-10 space-y-4 text-[15px] text-white/85">
+              <ul className="mt-10 space-y-4 text-base leading-[1.7] text-white/85">
                 <li className="flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10">
                     <Phone className="h-4 w-4 text-[var(--color-emerald)]" />
                   </span>
                   <div>
-                    <a href="tel:041-521-5000" className="font-semibold text-white hover:underline">041-521-5000</a>
-                    <div className="text-sm text-white/55">평일 09:00 ~ 18:00</div>
+                    <a href="tel:041-521-5000" className="font-bold text-white hover:underline">041-521-5000</a>
+                    <div className="text-base text-white/55">평일 09:00 ~ 18:00</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -577,7 +577,7 @@ function Index() {
             >
               <div className="grid gap-5">
                 <div className="grid gap-2">
-                  <Label htmlFor="name" className="text-sm text-white/80">성함 *</Label>
+                  <Label htmlFor="name" className="text-base text-white/80">성함 *</Label>
                   <Input
                     id="name"
                     name="name"
@@ -590,10 +590,10 @@ function Index() {
                       errors.name && "border-destructive/80",
                     )}
                   />
-                  {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+                  {errors.name && <p className="text-base text-destructive">{errors.name}</p>}
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="phone" className="text-sm text-white/80">연락처 *</Label>
+                  <Label htmlFor="phone" className="text-base text-white/80">연락처 *</Label>
                   <Input
                     id="phone"
                     name="phone"
@@ -608,10 +608,10 @@ function Index() {
                       errors.phone && "border-destructive/80",
                     )}
                   />
-                  {errors.phone && <p className="text-sm text-destructive">{errors.phone}</p>}
+                  {errors.phone && <p className="text-base text-destructive">{errors.phone}</p>}
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="crop" className="text-sm text-white/80">재배 작물</Label>
+                  <Label htmlFor="crop" className="text-base text-white/80">재배 작물</Label>
                   <Input
                     id="crop"
                     name="crop"
@@ -622,7 +622,7 @@ function Index() {
                   />
                 </div>
                 <div className="grid gap-3">
-                  <Label className="text-sm text-white/80">상담 유형</Label>
+                  <Label className="text-base text-white/80">상담 유형</Label>
                   <RadioGroup
                     value={consultType}
                     onValueChange={setConsultType}
@@ -638,7 +638,7 @@ function Index() {
                         key={o.v}
                         htmlFor={`type-${o.v}`}
                         className={cn(
-                          "flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm transition hover:bg-white/10",
+                          "flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-base leading-[1.7] transition hover:bg-white/10",
                           consultType === o.v && "border-[var(--color-emerald)] bg-[var(--color-emerald)]/10",
                         )}
                       >
@@ -649,7 +649,7 @@ function Index() {
                   </RadioGroup>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="message" className="text-sm text-white/80">상담 내용</Label>
+                  <Label htmlFor="message" className="text-base text-white/80">상담 내용</Label>
                   <Textarea
                     id="message"
                     name="message"
@@ -670,7 +670,7 @@ function Index() {
                     <ArrowUpRight className="h-5 w-5" />
                   </span>
                 </Button>
-                <p className="flex items-center gap-2 text-xs text-white/55">
+                <p className="flex items-center gap-2 text-base text-white/55">
                   <Clock className="h-3.5 w-3.5" /> 영업일 기준 1~2일 내 회신드립니다.
                 </p>
               </div>
@@ -690,18 +690,18 @@ function Index() {
                 </span>
                 천안시농업기술센터
               </div>
-              <p className="mt-4 max-w-sm text-sm font-light leading-relaxed text-white/55">
+              <p className="mt-4 max-w-sm text-base leading-[1.7] text-white/55">
                 현장 중심 컨설팅으로 천안 농업의 미래를 함께 만들어 갑니다.
                 농업 모바일 컨설턴트 홍길동.
               </p>
             </div>
-            <div className="text-sm text-white/70">
+            <div className="text-base leading-[1.7] text-white/70">
               <div className="eyebrow text-white/40">주소</div>
-              <p className="mt-3 leading-relaxed">충청남도 천안시 동남구<br />풍세면 풍세로 706</p>
+              <p className="mt-3 leading-[1.7]">충청남도 천안시 동남구<br />풍세면 풍세로 706</p>
             </div>
-            <div className="text-sm text-white/70">
+            <div className="text-base leading-[1.7] text-white/70">
               <div className="eyebrow text-white/40">문의</div>
-              <p className="mt-3 leading-relaxed">
+              <p className="mt-3 leading-[1.7]">
                 <a href="tel:041-521-5000" className="text-white hover:underline">041-521-5000</a><br />
                 hong.gildong@cheonan.go.kr<br />
                 평일 09:00 ~ 18:00

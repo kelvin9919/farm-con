@@ -731,7 +731,10 @@ function Index() {
           </div>
           <div className="mx-auto mt-10 flex max-w-[1500px] flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} 천안시농업기술센터 · 농업 모바일 컨설턴트 홍길동.</p>
-            <p className="flex items-center gap-2"><Leaf className="h-3 w-3" /> Cheonan Agricultural Technology Center</p>
+            <p className="flex items-center gap-3">
+              <a href="/admin" className="hover:text-white/70">관리자</a>
+              <span className="flex items-center gap-2"><Leaf className="h-3 w-3" /> Cheonan Agricultural Technology Center</span>
+            </p>
           </div>
         </div>
       </footer>

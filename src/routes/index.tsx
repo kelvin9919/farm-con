@@ -1,16 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Sprout, Leaf, Tractor, Users, Award, TrendingUp, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { Sprout, Leaf, Tractor, Users, Award, TrendingUp, MapPin, Phone, Mail, Clock, Building } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { toast } from "sonner";
+import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "홍길동 농업 모바일 컨설턴트 | 천안시농업기술센터" },
-      { name: "description", content: "천안시농업기술센터 농업 모바일 컨설턴트 홍길동 — 작물 재배, 병해충 관리, 스마트팜 도입까지 현장 맞춤형 농업 상담을 제공합니다." },
+      { name: "description", content: "천안시농업기술센터 농업 모바일 컨설턴트 홍길동 — 현장 영농 지도, 경영 컨설팅, 귀농·귀촌 정착까지 현장 맞춤형 농업 상담을 제공합니다." },
       { property: "og:title", content: "홍길동 농업 모바일 컨설턴트" },
       { property: "og:description", content: "천안 농업의 내일을 함께 고민합니다. 지금 바로 상담을 신청하세요." },
     ],
@@ -18,7 +21,24 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function scrollToContact(e: React.MouseEvent<HTMLAnchorElement>) {
+  e.preventDefault();
+  const el = document.getElementById("contact");
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 function Index() {
+  const [consultType, setConsultType] = useState("visit");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
+    (e.target as HTMLFormElement).reset();
+    setConsultType("visit");
+  };
+
   return (
     <main className="min-h-dvh bg-background text-foreground">
       {/* Nav */}
@@ -35,7 +55,7 @@ function Index() {
             <a href="#contact" className="hover:text-primary">상담신청</a>
           </nav>
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <a href="#contact">상담 신청</a>
+            <a href="#contact" onClick={scrollToContact}>상담 신청</a>
           </Button>
         </div>
       </header>
@@ -69,7 +89,7 @@ function Index() {
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Button asChild size="lg" variant="secondary" className="h-14 px-7 text-base font-semibold shadow-lg">
-                <a href="#contact">지금 바로 농업 상담 신청하기</a>
+                <a href="#contact" onClick={scrollToContact}>지금 바로 농업 상담 신청하기</a>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-14 border-primary-foreground/40 bg-transparent px-7 text-base font-semibold text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
                 <a href="#services">서비스 살펴보기</a>
@@ -93,18 +113,18 @@ function Index() {
           {[
             {
               icon: Tractor,
-              title: "작물 재배 컨설팅",
-              desc: "토양·기후 분석부터 품종 선정, 재배 일정 수립까지 작물별 맞춤 가이드를 제공합니다.",
+              title: "현장 맞춤형 영농 지도",
+              desc: "직접 현장을 방문하여 토양, 병해충을 진단하고 최적의 방제·재배 기술을 지도합니다.",
             },
             {
-              icon: Leaf,
-              title: "병해충 진단 & 처방",
-              desc: "현장 방문 또는 사진 상담으로 신속하게 병해충을 진단하고 친환경 처방을 안내합니다.",
+              icon: Building,
+              title: "농업 경영 & 컨설팅",
+              desc: "맞춤형 공모사업 매칭, 스마트팜 도입 지원, 농가 소득 증대를 위한 경영 진단을 제공합니다.",
             },
             {
               icon: Sprout,
-              title: "스마트팜 도입 지원",
-              desc: "ICT 설비 선택, 지원 사업 연계, 운영 교육까지 스마트팜 전환을 단계별로 도와드립니다.",
+              title: "귀농·귀촌 초기 정착",
+              desc: "천안 지역 특성에 맞는 작물 추천과 기초 영농 교육을 통해 시행착오 없는 정착을 돕습니다.",
             },
           ].map(({ icon: Icon, title, desc }) => (
             <Card key={title} className="group border-border/70 p-7 transition hover:-translate-y-1 hover:border-accent hover:shadow-[var(--shadow-soft)]">
@@ -126,12 +146,11 @@ function Index() {
             <p className="mt-4 text-lg text-muted-foreground">천안 지역 농가와 함께 이뤄낸 결과입니다.</p>
           </div>
 
-          <dl className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { icon: Users, value: "1,200+", label: "누적 상담 농가" },
-              { icon: TrendingUp, value: "32%", label: "평균 수확량 증대" },
-              { icon: Award, value: "30년", label: "현장 컨설팅 경력" },
-              { icon: Sprout, value: "85건", label: "스마트팜 도입 지원" },
+              { icon: Users, value: "1,200+", label: "누적 농가 상담" },
+              { icon: TrendingUp, value: "500+", label: "현장 기술 지도" },
+              { icon: Award, value: "50+", label: "천안 관내 협력" },
             ].map(({ icon: Icon, value, label }) => (
               <div key={label} className="rounded-2xl bg-background p-7 text-center shadow-sm ring-1 ring-border/60">
                 <Icon className="mx-auto h-8 w-8 text-accent" aria-hidden />
@@ -151,22 +170,17 @@ function Index() {
           <h2 className="mt-2 text-3xl font-bold md:text-4xl">현장의 목소리</h2>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
           {[
             {
-              quote: "병해충 때문에 한 해 농사를 망칠 뻔 했는데, 홍 선생님 덕분에 빠르게 대처할 수 있었습니다. 정말 든든합니다.",
-              name: "김영수",
-              role: "성환읍 사과 농가",
+              quote: "올해 병해충 때문에 막막했는데, 홍길동 지도사님이 직접 찾아와 방제 타이밍을 짚어주신 덕분에 위기를 넘겼습니다.",
+              name: "김OO 씨",
+              role: "성환읍 배 농가",
             },
             {
-              quote: "스마트팜이 어렵게만 느껴졌는데, 단계마다 직접 찾아오셔서 설명해 주시니 안심하고 도입할 수 있었어요.",
-              name: "박정희",
-              role: "직산읍 토마토 농가",
-            },
-            {
-              quote: "토양 분석부터 품종 추천까지 꼼꼼하게 봐주셔서, 수확량이 작년 대비 눈에 띄게 늘었습니다.",
-              name: "이순자",
-              role: "병천면 벼 농가",
+              quote: "귀농 후 작물 선택이 고민이었는데, 데이터 기반으로 천안 기후에 맞는 품종을 추천해 주셔서 큰 도움이 됐습니다.",
+              name: "박OO 씨",
+              role: "입장면 청년농부",
             },
           ].map((t) => (
             <Card key={t.name} className="border-border/70 bg-cream/60 p-7">
@@ -210,25 +224,48 @@ function Index() {
           </div>
 
           <Card className="border-border/70 p-7 md:p-9">
-            <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
+            <form className="grid gap-5" onSubmit={handleSubmit}>
               <div className="grid gap-2">
-                <Label htmlFor="name" className="text-base">이름</Label>
-                <Input id="name" required placeholder="홍길동" className="h-12 text-base" />
+                <Label htmlFor="name" className="text-base">성함</Label>
+                <Input id="name" name="name" required placeholder="홍길동" className="h-12 text-base" />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="phone" className="text-base">연락처</Label>
-                <Input id="phone" type="tel" required placeholder="010-0000-0000" className="h-12 text-base" />
+                <Input id="phone" name="phone" type="tel" required placeholder="010-0000-0000" className="h-12 text-base" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="topic" className="text-base">상담 분야</Label>
-                <Input id="topic" placeholder="예) 사과 병해충, 스마트팜 도입" className="h-12 text-base" />
+                <Label htmlFor="crop" className="text-base">재배 작물</Label>
+                <Input id="crop" name="crop" placeholder="예) 배, 토마토, 벼" className="h-12 text-base" />
+              </div>
+              <div className="grid gap-3">
+                <Label className="text-base">상담 유형</Label>
+                <RadioGroup
+                  value={consultType}
+                  onValueChange={setConsultType}
+                  name="consultType"
+                  className="flex flex-wrap gap-4"
+                  required
+                >
+                  <label className="flex items-center gap-2 text-base">
+                    <RadioGroupItem value="visit" id="visit" />
+                    <span>현장 방문</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-base">
+                    <RadioGroupItem value="center" id="center" />
+                    <span>센터 내방</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-base">
+                    <RadioGroupItem value="phone" id="phone" />
+                    <span>전화 상담</span>
+                  </label>
+                </RadioGroup>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="message" className="text-base">상담 내용</Label>
-                <Textarea id="message" rows={5} placeholder="현재 농가 상황이나 궁금한 점을 자유롭게 적어 주세요." className="text-base" />
+                <Textarea id="message" name="message" rows={5} placeholder="현재 농가 상황이나 궁금한 점을 자유롭게 적어 주세요." className="text-base" />
               </div>
               <Button type="submit" size="lg" className="h-14 text-base font-semibold">
-                상담 신청 보내기
+                상담 신청서 보내기
               </Button>
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock className="h-4 w-4" aria-hidden />

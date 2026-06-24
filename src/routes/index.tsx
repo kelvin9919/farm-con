@@ -54,10 +54,12 @@ function scrollToContact(e: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 function Index() {
-  const [consultType, setConsultType] = useState("visit");
+  const [consultType, setConsultType] = useState<"visit" | "center" | "phone">("visit");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [formData, setFormData] = useState({ name: "", phone: "", crop: "", message: "" });
   const [errors, setErrors] = useState({ name: "", phone: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const submit = useServerFn(submitConsultation);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -68,7 +70,7 @@ function Index() {
     setFormData((p) => ({ ...p, phone: e.target.value.replace(/[^0-9-]/g, "") }));
     setErrors((p) => ({ ...p, phone: "" }));
   };
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const ne = {
       name: formData.name.trim() ? "" : "성함을 입력해 주세요.",
@@ -76,10 +78,26 @@ function Index() {
     };
     setErrors(ne);
     if (ne.name || ne.phone) return;
-    toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
-    setFormData({ name: "", phone: "", crop: "", message: "" });
-    setConsultType("visit");
-    setErrors({ name: "", phone: "" });
+    setSubmitting(true);
+    try {
+      await submit({
+        data: {
+          name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          crop: formData.crop.trim() || null,
+          consult_type: consultType,
+          message: formData.message.trim() || null,
+        },
+      });
+      toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
+      setFormData({ name: "", phone: "", crop: "", message: "" });
+      setConsultType("visit");
+      setErrors({ name: "", phone: "" });
+    } catch (err: any) {
+      toast.error(err.message ?? "전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const navLinks = [

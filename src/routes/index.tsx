@@ -683,9 +683,10 @@ function Index() {
 
                 <Button
                   type="submit"
+                  disabled={submitting}
                   className="group mt-2 inline-flex h-14 w-full items-center justify-between gap-3 rounded-full bg-white pl-6 pr-2 text-base font-medium text-zinc-900 transition hover:scale-[1.02] hover:bg-white"
                 >
-                  상담 신청서 보내기
+                  {submitting ? "전송 중..." : "상담 신청서 보내기"}
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
                     <ArrowUpRight className="h-5 w-5" />
                   </span>

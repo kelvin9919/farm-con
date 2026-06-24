@@ -365,11 +365,14 @@ function Index() {
 
               {/* Three core service cards */}
               <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  { t: "현장 맞춤형 영농 지도", d: "토양·병해충 진단과 방제 타이밍을 직접 잡아드립니다." },
-                  { t: "농업 경영 & 컨설팅", d: "공모사업 매칭, 스마트팜 도입, 소득 진단." },
-                  { t: "귀농·귀촌 초기 정착", d: "천안 기후에 맞는 작물 추천과 기초 교육." },
-                ].map((s) => (
+                {(cms.data?.services?.length
+                  ? cms.data.services.map((x: any) => ({ t: x.title, d: x.description }))
+                  : [
+                      { t: "현장 맞춤형 영농 지도", d: "토양·병해충 진단과 방제 타이밍을 직접 잡아드립니다." },
+                      { t: "농업 경영 & 컨설팅", d: "공모사업 매칭, 스마트팜 도입, 소득 진단." },
+                      { t: "귀농·귀촌 초기 정착", d: "천안 기후에 맞는 작물 추천과 기초 교육." },
+                    ]
+                ).map((s: { t: string; d: string }) => (
                   <div
                     key={s.t}
                     className="rounded-2xl border border-zinc-100 bg-white p-5 transition hover:-translate-y-1 hover:border-zinc-200 hover:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.12)]"

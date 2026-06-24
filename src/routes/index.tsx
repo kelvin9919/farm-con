@@ -308,7 +308,7 @@ function Index() {
                   onChange={handlePhoneChange}
                   aria-invalid={!!errors.phone}
                   placeholder="010-0000-0000"
-                  className={cn("h-12 text-base", errors.phone && "border-destructive focus-visible:ring-destructive")}
+                  className={cn("h-12 text-base md:text-base", errors.phone && "border-destructive focus-visible:ring-destructive")}
                 />
                 {errors.phone && <p className="text-sm text-destructive">{errors.phone}</p>}
               </div>

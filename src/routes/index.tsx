@@ -253,11 +253,19 @@ function Index() {
 
             {/* Right: glass stat stack */}
             <aside className="mt-10 flex w-full max-w-md flex-row gap-3 lg:mt-0 lg:w-auto lg:flex-col">
-              {[
-                { v: "1,200+", l: "누적 농가 상담", i: Users },
-                { v: "500+", l: "현장 기술 지도", i: TrendingUp },
-                { v: "50+", l: "관내 협력 농가", i: Award },
-              ].map(({ v, l, i: Icon }, idx) => (
+              {(() => {
+                const icons = [Users, TrendingUp, Award];
+                const fallback = [
+                  { value: "1,200+", label: "누적 농가 상담" },
+                  { value: "500+", label: "현장 기술 지도" },
+                  { value: "50+", label: "관내 협력 농가" },
+                ];
+                const items = (cms.data?.stats?.length ? cms.data.stats : fallback).slice(0, 3);
+                return items.map((s: any, idx: number) => {
+                  const Icon = icons[idx] ?? Users;
+                  const v = s.value;
+                  const l = s.label;
+                  return (
                 <div
                   key={l}
                   className="glass animate-fade-up flex-1 rounded-3xl p-5 text-white lg:w-64"

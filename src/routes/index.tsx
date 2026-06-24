@@ -137,7 +137,9 @@ function Index() {
               천안시농업기술센터 · 농업 모바일 컨설턴트
             </span>
             <h1 className="mt-6 text-balance text-3xl font-bold leading-tight md:text-5xl lg:text-6xl">
-              천안 농업의 내일을<br className="hidden sm:inline" />함께 고민합니다.
+              천안 농업의 내일을{" "}
+              <br className="hidden sm:inline" />
+              함께 고민합니다.
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-primary-foreground/90 md:text-xl">
               현장을 직접 찾아가 작물 진단부터 스마트팜 도입, 경영 개선까지 맞춤형으로 도와드립니다.

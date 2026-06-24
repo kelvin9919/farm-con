@@ -278,7 +278,9 @@ function Index() {
                   <div className="mt-6 text-3xl font-semibold tracking-tight">{v}</div>
                   <div className="mt-1 text-sm text-white/60">{l}</div>
                 </div>
-              ))}
+                  );
+                });
+              })()}
             </aside>
           </div>
         </section>

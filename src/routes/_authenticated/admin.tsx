@@ -22,7 +22,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Trash2, LogOut, Download, Search, StickyNote, Save, X, TrendingUp, Users, CheckCircle2, Clock, CalendarDays, MapPin, Phone, Plus, Pencil } from "lucide-react";
+import { Trash2, LogOut, Download, Search, StickyNote, Save, X, TrendingUp, Users, CheckCircle2, Clock, CalendarDays, MapPin, Phone, Plus, Pencil, RefreshCw } from "lucide-react";
+import { getCheonanStats } from "@/lib/kosis.functions";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -102,6 +103,7 @@ function AdminPage() {
             <TabsTrigger value="requests">상담 신청</TabsTrigger>
             <TabsTrigger value="visits">방문 일정</TabsTrigger>
             <TabsTrigger value="analytics">통계 분석</TabsTrigger>
+            <TabsTrigger value="region">지역 통계</TabsTrigger>
             <TabsTrigger value="services">서비스</TabsTrigger>
             <TabsTrigger value="stats">통계</TabsTrigger>
             <TabsTrigger value="testimonials">후기</TabsTrigger>
@@ -109,10 +111,12 @@ function AdminPage() {
           <TabsContent value="requests"><RequestsPanel /></TabsContent>
           <TabsContent value="visits"><VisitsPanel /></TabsContent>
           <TabsContent value="analytics"><AnalyticsPanel /></TabsContent>
+          <TabsContent value="region"><RegionStatsPanel /></TabsContent>
           <TabsContent value="services"><CmsPanel table="services" fields={[{ k: "title", label: "제목" }, { k: "description", label: "설명", textarea: true }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
           <TabsContent value="stats"><CmsPanel table="stats" fields={[{ k: "label", label: "라벨" }, { k: "value", label: "값" }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
           <TabsContent value="testimonials"><CmsPanel table="testimonials" fields={[{ k: "author", label: "작성자" }, { k: "quote", label: "후기", textarea: true }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
         </Tabs>
+
       </div>
     </main>
   );
@@ -871,4 +875,52 @@ function VisitsPanel() {
     </div>
   );
 }
+
+function RegionStatsPanel() {
+  const fn = useServerFn(getCheonanStats);
+  const q = useQuery({ queryKey: ["kosis-admin"], queryFn: () => fn(), staleTime: 1000 * 60 * 30 });
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-bold text-white">천안시 지역 통계</h2>
+          <p className="mt-1 text-sm text-white/60">통계청 KOSIS 공유서비스 · 농업 컨설팅 현장 참고용</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => q.refetch()} disabled={q.isFetching} className="text-zinc-900">
+          <RefreshCw className={`mr-2 h-4 w-4 ${q.isFetching ? "animate-spin" : ""}`} /> 새로고침
+        </Button>
+      </div>
+
+      {q.isLoading ? (
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-white/5" />)}
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {q.data?.items.map((s) => (
+            <div key={s.key} className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
+              <div className="flex items-center justify-between text-xs text-white/50">
+                <span>{s.label}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${s.live ? "bg-emerald-500/15 text-emerald-300" : "bg-white/10 text-white/60"}`}>
+                  {s.live ? "Live" : s.asOf}
+                </span>
+              </div>
+              <div className="mt-3 flex items-baseline gap-1">
+                <span className="text-2xl font-bold tabular-nums text-white">{s.value}</span>
+                <span className="text-sm text-white/60">{s.unit}</span>
+              </div>
+              <div className="mt-3 border-t border-white/5 pt-2 text-[11px] text-white/40">{s.source}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="mt-6 text-xs text-white/40">
+        {q.data?.note ?? ""} {q.data ? `· 최종 갱신 ${new Date(q.data.updatedAt).toLocaleString("ko-KR")}` : ""}
+      </p>
+    </div>
+  );
+}
+
 

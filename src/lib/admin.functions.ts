@@ -77,6 +77,24 @@ export const updateConsultationStatus = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+export const updateConsultationNote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      id: z.string().uuid(),
+      admin_note: z.string().max(2000).nullable(),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context);
+    const { error } = await context.supabase
+      .from("consultation_requests")
+      .update({ admin_note: data.admin_note })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
 export const deleteConsultation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))

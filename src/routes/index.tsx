@@ -629,6 +629,21 @@ function Index() {
             >
               <div className="grid gap-5">
                 <div className="grid gap-2">
+              {/* honeypot — hidden from users, must remain empty */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                <label>
+                  Website
+                  <input
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="grid gap-5">
+                <div className="grid gap-2">
                   <Label htmlFor="name" className="text-base text-white/80">성함 *</Label>
                   <Input
                     id="name"

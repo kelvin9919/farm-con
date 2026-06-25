@@ -114,12 +114,23 @@ function RequestsPanel() {
   const qc = useQueryClient();
   const listFn = useServerFn(listConsultations);
   const updFn = useServerFn(updateConsultationStatus);
+  const noteFn = useServerFn(updateConsultationNote);
   const delFn = useServerFn(deleteConsultation);
   const q = useQuery({ queryKey: ["consultations"], queryFn: () => listFn() });
+
+  const [filter, setFilter] = useState<"all" | "new" | "in_progress" | "done">("all");
+  const [search, setSearch] = useState("");
+  const [noteEditId, setNoteEditId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
 
   const upd = useMutation({
     mutationFn: (v: { id: string; status: "new" | "in_progress" | "done" }) => updFn({ data: v }),
     onSuccess: () => { toast.success("상태가 변경되었습니다."); qc.invalidateQueries({ queryKey: ["consultations"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const saveNote = useMutation({
+    mutationFn: (v: { id: string; admin_note: string | null }) => noteFn({ data: v }),
+    onSuccess: () => { toast.success("메모가 저장되었습니다."); setNoteEditId(null); qc.invalidateQueries({ queryKey: ["consultations"] }); },
     onError: (e: any) => toast.error(e.message),
   });
   const del = useMutation({
@@ -128,18 +139,39 @@ function RequestsPanel() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const rows = q.data ?? [];
+  const counts = {
+    all: rows.length,
+    new: rows.filter((r: any) => r.status === "new").length,
+    in_progress: rows.filter((r: any) => r.status === "in_progress").length,
+    done: rows.filter((r: any) => r.status === "done").length,
+  };
+  const filtered = rows.filter((r: any) => {
+    if (filter !== "all" && r.status !== filter) return false;
+    if (search.trim()) {
+      const s = search.trim().toLowerCase();
+      return (
+        r.name?.toLowerCase().includes(s) ||
+        r.phone?.toLowerCase().includes(s) ||
+        (r.crop ?? "").toLowerCase().includes(s) ||
+        (r.message ?? "").toLowerCase().includes(s)
+      );
+    }
+    return true;
+  });
+
   function exportCsv() {
-    const rows = q.data ?? [];
-    const header = ["접수일", "성함", "연락처", "작물", "상담유형", "상태", "내용"];
+    const header = ["접수일", "성함", "연락처", "작물", "상담유형", "상태", "내용", "관리자메모"];
     const csv = [
       header.join(","),
-      ...rows.map((r: any) =>
+      ...filtered.map((r: any) =>
         [
           new Date(r.created_at).toLocaleString("ko-KR"),
           r.name, r.phone, r.crop ?? "",
           CONSULT_LABEL[r.consult_type] ?? r.consult_type,
           STATUS_LABEL[r.status] ?? r.status,
           (r.message ?? "").replace(/\n/g, " "),
+          (r.admin_note ?? "").replace(/\n/g, " "),
         ].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","),
       ),
     ].join("\n");
@@ -151,16 +183,46 @@ function RequestsPanel() {
   }
 
   if (q.isLoading) return <p className="mt-6">불러오는 중...</p>;
-  const rows = q.data ?? [];
+
+  const filterChips: Array<{ key: typeof filter; label: string; tone: string }> = [
+    { key: "all", label: "전체", tone: "bg-zinc-900 text-white" },
+    { key: "new", label: "신규", tone: "bg-emerald-600 text-white" },
+    { key: "in_progress", label: "진행중", tone: "bg-amber-500 text-white" },
+    { key: "done", label: "완료", tone: "bg-zinc-400 text-white" },
+  ];
 
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-zinc-500">총 {rows.length}건</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {filterChips.map((c) => (
+          <button
+            key={c.key}
+            onClick={() => setFilter(c.key)}
+            className={`rounded-xl border p-4 text-left transition ${
+              filter === c.key ? "border-zinc-900 shadow-sm" : "border-zinc-200 hover:border-zinc-400"
+            }`}
+          >
+            <div className="text-xs text-zinc-500">{c.label}</div>
+            <div className="mt-1 text-2xl font-bold">{counts[c.key]}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative max-w-sm flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="이름·연락처·작물·내용 검색"
+            className="pl-9"
+          />
+        </div>
         <Button onClick={exportCsv} variant="outline" size="sm">
-          <Download className="mr-2 h-4 w-4" /> CSV 내보내기
+          <Download className="mr-2 h-4 w-4" /> CSV 내보내기 ({filtered.length})
         </Button>
       </div>
+
       <div className="overflow-x-auto rounded-xl border bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zinc-50 text-left text-zinc-600">
@@ -170,40 +232,71 @@ function RequestsPanel() {
               <th className="p-3">연락처</th>
               <th className="p-3">작물</th>
               <th className="p-3">유형</th>
-              <th className="p-3">내용</th>
+              <th className="p-3">내용 / 관리자 메모</th>
               <th className="p-3">상태</th>
               <th className="p-3"></th>
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 && (
+            {filtered.length === 0 && (
               <tr><td colSpan={8} className="p-6 text-center text-zinc-400">신청 내역이 없습니다.</td></tr>
             )}
-            {rows.map((r: any) => (
-              <tr key={r.id} className="border-t align-top">
-                <td className="p-3 whitespace-nowrap text-zinc-500">{new Date(r.created_at).toLocaleString("ko-KR")}</td>
-                <td className="p-3 font-medium">{r.name}</td>
-                <td className="p-3"><a href={`tel:${r.phone}`} className="text-emerald-700 hover:underline">{r.phone}</a></td>
-                <td className="p-3">{r.crop ?? "-"}</td>
-                <td className="p-3">{CONSULT_LABEL[r.consult_type]}</td>
-                <td className="p-3 max-w-sm whitespace-pre-wrap text-zinc-600">{r.message ?? "-"}</td>
-                <td className="p-3">
-                  <Select value={r.status} onValueChange={(v) => upd.mutate({ id: r.id, status: v as any })}>
-                    <SelectTrigger className="h-9 w-28"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="new">신규</SelectItem>
-                      <SelectItem value="in_progress">진행중</SelectItem>
-                      <SelectItem value="done">완료</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </td>
-                <td className="p-3">
-                  <Button variant="ghost" size="icon" onClick={() => confirm("삭제하시겠습니까?") && del.mutate(r.id)}>
-                    <Trash2 className="h-4 w-4 text-red-600" />
-                  </Button>
-                </td>
-              </tr>
-            ))}
+            {filtered.map((r: any) => {
+              const editing = noteEditId === r.id;
+              return (
+                <tr key={r.id} className="border-t align-top">
+                  <td className="p-3 whitespace-nowrap text-zinc-500">{new Date(r.created_at).toLocaleString("ko-KR")}</td>
+                  <td className="p-3 font-medium">{r.name}</td>
+                  <td className="p-3"><a href={`tel:${r.phone}`} className="text-emerald-700 hover:underline">{r.phone}</a></td>
+                  <td className="p-3">{r.crop ?? "-"}</td>
+                  <td className="p-3">{CONSULT_LABEL[r.consult_type]}</td>
+                  <td className="p-3 max-w-sm">
+                    <div className="whitespace-pre-wrap text-zinc-700">{r.message ?? "-"}</div>
+                    {editing ? (
+                      <div className="mt-2 space-y-2">
+                        <Textarea
+                          value={noteDraft}
+                          onChange={(e) => setNoteDraft(e.target.value)}
+                          rows={3}
+                          placeholder="관리자 메모 (담당자, 진행 상황 등)"
+                        />
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => saveNote.mutate({ id: r.id, admin_note: noteDraft.trim() || null })} disabled={saveNote.isPending}>
+                            <Save className="mr-1 h-3 w-3" /> 저장
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setNoteEditId(null)}>
+                            <X className="mr-1 h-3 w-3" /> 취소
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => { setNoteEditId(r.id); setNoteDraft(r.admin_note ?? ""); }}
+                        className="mt-2 flex w-full items-start gap-1 rounded-md border border-dashed border-zinc-300 bg-amber-50/40 p-2 text-left text-xs text-zinc-600 hover:border-amber-400"
+                      >
+                        <StickyNote className="mt-0.5 h-3 w-3 shrink-0 text-amber-600" />
+                        <span className="whitespace-pre-wrap">{r.admin_note || "메모 추가..."}</span>
+                      </button>
+                    )}
+                  </td>
+                  <td className="p-3">
+                    <Select value={r.status} onValueChange={(v) => upd.mutate({ id: r.id, status: v as any })}>
+                      <SelectTrigger className="h-9 w-28"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="new">신규</SelectItem>
+                        <SelectItem value="in_progress">진행중</SelectItem>
+                        <SelectItem value="done">완료</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </td>
+                  <td className="p-3">
+                    <Button variant="ghost" size="icon" onClick={() => confirm("삭제하시겠습니까?") && del.mutate(r.id)}>
+                      <Trash2 className="h-4 w-4 text-red-600" />
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

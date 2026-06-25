@@ -13,6 +13,7 @@ import {
   upsertCmsItem,
   deleteCmsItem,
 } from "@/lib/admin.functions";
+import { listVisits, createVisit, updateVisit, deleteVisit } from "@/lib/visits.functions";
 import { getCmsContent } from "@/lib/cms.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Trash2, LogOut, Download, Search, StickyNote, Save, X, TrendingUp, Users, CheckCircle2, Clock } from "lucide-react";
+import { Trash2, LogOut, Download, Search, StickyNote, Save, X, TrendingUp, Users, CheckCircle2, Clock, CalendarDays, MapPin, Phone, Plus, Pencil } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -94,15 +95,19 @@ function AdminPage() {
           </Button>
         </header>
 
+        <TodayPreview />
+
         <Tabs defaultValue="requests" className="mt-8">
           <TabsList>
             <TabsTrigger value="requests">상담 신청</TabsTrigger>
+            <TabsTrigger value="visits">방문 일정</TabsTrigger>
             <TabsTrigger value="analytics">통계 분석</TabsTrigger>
             <TabsTrigger value="services">서비스</TabsTrigger>
             <TabsTrigger value="stats">통계</TabsTrigger>
             <TabsTrigger value="testimonials">후기</TabsTrigger>
           </TabsList>
           <TabsContent value="requests"><RequestsPanel /></TabsContent>
+          <TabsContent value="visits"><VisitsPanel /></TabsContent>
           <TabsContent value="analytics"><AnalyticsPanel /></TabsContent>
           <TabsContent value="services"><CmsPanel table="services" fields={[{ k: "title", label: "제목" }, { k: "description", label: "설명", textarea: true }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
           <TabsContent value="stats"><CmsPanel table="stats" fields={[{ k: "label", label: "라벨" }, { k: "value", label: "값" }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
@@ -553,3 +558,317 @@ function CmsPanel({ table, fields }: { table: "services" | "stats" | "testimonia
     </div>
   );
 }
+
+// ============ Visits / Today Preview ============
+
+const VISIT_STATUS_LABEL: Record<string, string> = {
+  scheduled: "예정", completed: "완료", cancelled: "취소",
+};
+const VISIT_STATUS_TONE: Record<string, string> = {
+  scheduled: "bg-emerald-100 text-emerald-700",
+  completed: "bg-zinc-100 text-zinc-600",
+  cancelled: "bg-red-100 text-red-700",
+};
+
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fromLocalInput(v: string) {
+  return new Date(v).toISOString();
+}
+function fmtTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+}
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString("ko-KR", { month: "short", day: "numeric", weekday: "short" });
+}
+function isSameDay(a: Date, b: Date) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function TodayPreview() {
+  const listFn = useServerFn(listVisits);
+  const q = useQuery({ queryKey: ["visits"], queryFn: () => listFn() });
+  const today = new Date();
+  const todays = (q.data ?? [])
+    .filter((v: any) => v.status !== "cancelled" && isSameDay(new Date(v.scheduled_at), today))
+    .sort((a: any, b: any) => +new Date(a.scheduled_at) - +new Date(b.scheduled_at));
+
+  return (
+    <section className="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <CalendarDays className="h-5 w-5 text-emerald-700" />
+          <h2 className="text-base font-bold text-zinc-900">오늘의 방문 일정</h2>
+          <span className="text-xs text-zinc-500">
+            {today.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" })}
+          </span>
+        </div>
+        <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-medium text-white">
+          {todays.length}건
+        </span>
+      </div>
+      {todays.length === 0 ? (
+        <p className="mt-4 text-sm text-zinc-500">오늘 예정된 방문이 없습니다.</p>
+      ) : (
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {todays.map((v: any) => (
+            <li key={v.id} className="rounded-xl border bg-white p-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-emerald-700">{fmtTime(v.scheduled_at)}</span>
+                <span className="text-xs text-zinc-400">{v.duration_minutes}분</span>
+              </div>
+              <div className="mt-1 font-medium">{v.farmer_name}{v.crop ? ` · ${v.crop}` : ""}</div>
+              {v.location && <div className="mt-0.5 flex items-center gap-1 text-xs text-zinc-500"><MapPin className="h-3 w-3" />{v.location}</div>}
+              {v.phone && <a href={`tel:${v.phone}`} className="mt-0.5 flex items-center gap-1 text-xs text-emerald-700 hover:underline"><Phone className="h-3 w-3" />{v.phone}</a>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function VisitsPanel() {
+  const qc = useQueryClient();
+  const listFn = useServerFn(listVisits);
+  const createFn = useServerFn(createVisit);
+  const updateFn = useServerFn(updateVisit);
+  const deleteFn = useServerFn(deleteVisit);
+  const q = useQuery({ queryKey: ["visits"], queryFn: () => listFn() });
+
+  const [editing, setEditing] = useState<any | null>(null);
+  const [search, setSearch] = useState("");
+  const [scope, setScope] = useState<"upcoming" | "today" | "past" | "all">("upcoming");
+
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["visits"] });
+
+  const save = useMutation({
+    mutationFn: async (v: any) => {
+      const payload: any = {
+        farmer_name: v.farmer_name,
+        phone: v.phone || null,
+        location: v.location || null,
+        crop: v.crop || null,
+        scheduled_at: v.scheduled_at,
+        duration_minutes: Number(v.duration_minutes) || 60,
+        note: v.note || null,
+        status: v.status || "scheduled",
+      };
+      if (v.id) return updateFn({ data: { id: v.id, values: payload } });
+      return createFn({ data: payload });
+    },
+    onSuccess: () => { toast.success("일정이 저장되었습니다."); setEditing(null); invalidate(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const del = useMutation({
+    mutationFn: (id: string) => deleteFn({ data: { id } }),
+    onSuccess: () => { toast.success("삭제되었습니다."); invalidate(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const setStatus = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "scheduled" | "completed" | "cancelled" }) =>
+      updateFn({ data: { id, values: { status } } }),
+    onSuccess: () => { toast.success("상태가 변경되었습니다."); invalidate(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  if (q.isLoading) return <p className="mt-6">불러오는 중...</p>;
+
+  const now = new Date();
+  const all: any[] = q.data ?? [];
+  const filtered = all.filter((v) => {
+    const d = new Date(v.scheduled_at);
+    if (scope === "today" && !isSameDay(d, now)) return false;
+    if (scope === "upcoming" && d.getTime() < now.getTime() - 3600_000) return false;
+    if (scope === "past" && d.getTime() >= now.setHours(0, 0, 0, 0)) return false;
+    if (search.trim()) {
+      const s = search.trim().toLowerCase();
+      return [v.farmer_name, v.phone, v.crop, v.location, v.note]
+        .some((x) => (x ?? "").toLowerCase().includes(s));
+    }
+    return true;
+  });
+
+  // group by date
+  const groups: Record<string, any[]> = {};
+  filtered.forEach((v) => {
+    const key = new Date(v.scheduled_at).toDateString();
+    (groups[key] ??= []).push(v);
+  });
+  const sortedKeys = Object.keys(groups).sort(
+    (a, b) => +new Date(a) - +new Date(b),
+  );
+
+  const scopes: Array<{ k: typeof scope; label: string }> = [
+    { k: "today", label: "오늘" },
+    { k: "upcoming", label: "다가오는" },
+    { k: "past", label: "지난 일정" },
+    { k: "all", label: "전체" },
+  ];
+
+  function newDraft() {
+    const d = new Date();
+    d.setMinutes(0, 0, 0);
+    d.setHours(d.getHours() + 1);
+    return {
+      farmer_name: "", phone: "", location: "", crop: "",
+      scheduled_at: d.toISOString(), duration_minutes: 60,
+      note: "", status: "scheduled",
+    };
+  }
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">
+          {scopes.map((s) => (
+            <button
+              key={s.k}
+              onClick={() => setScope(s.k)}
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                scope === s.k ? "bg-zinc-900 text-white" : "bg-white text-zinc-600 border border-zinc-200 hover:border-zinc-400"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="농가·연락처·장소 검색" className="h-9 w-56 pl-9" />
+          </div>
+          <Button onClick={() => setEditing(newDraft())} size="sm">
+            <Plus className="mr-1 h-4 w-4" /> 일정 추가
+          </Button>
+        </div>
+      </div>
+
+      {sortedKeys.length === 0 && (
+        <div className="rounded-xl border bg-white p-10 text-center text-sm text-zinc-400">
+          표시할 일정이 없습니다.
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {sortedKeys.map((key) => {
+          const d = new Date(key);
+          const isToday = isSameDay(d, new Date());
+          return (
+            <div key={key} className="rounded-xl border bg-white">
+              <div className={`flex items-center justify-between rounded-t-xl px-4 py-2 ${isToday ? "bg-emerald-50" : "bg-zinc-50"}`}>
+                <span className="text-sm font-semibold text-zinc-700">{fmtDate(d.toISOString())}{isToday && <span className="ml-2 rounded bg-emerald-600 px-2 py-0.5 text-xs text-white">오늘</span>}</span>
+                <span className="text-xs text-zinc-500">{groups[key].length}건</span>
+              </div>
+              <ul className="divide-y">
+                {groups[key]
+                  .sort((a, b) => +new Date(a.scheduled_at) - +new Date(b.scheduled_at))
+                  .map((v: any) => (
+                    <li key={v.id} className="grid gap-3 p-4 sm:grid-cols-[100px_1fr_auto] sm:items-center">
+                      <div>
+                        <div className="text-lg font-bold text-emerald-700">{fmtTime(v.scheduled_at)}</div>
+                        <div className="text-xs text-zinc-400">{v.duration_minutes}분</div>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold">{v.farmer_name}</span>
+                          {v.crop && <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">{v.crop}</span>}
+                          <span className={`rounded px-2 py-0.5 text-xs ${VISIT_STATUS_TONE[v.status]}`}>{VISIT_STATUS_LABEL[v.status]}</span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-500">
+                          {v.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{v.location}</span>}
+                          {v.phone && <a href={`tel:${v.phone}`} className="flex items-center gap-1 text-emerald-700 hover:underline"><Phone className="h-3 w-3" />{v.phone}</a>}
+                        </div>
+                        {v.note && <p className="mt-1 whitespace-pre-wrap text-xs text-zinc-600">{v.note}</p>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Select value={v.status} onValueChange={(s) => setStatus.mutate({ id: v.id, status: s as any })}>
+                          <SelectTrigger className="h-8 w-24 text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="scheduled">예정</SelectItem>
+                            <SelectItem value="completed">완료</SelectItem>
+                            <SelectItem value="cancelled">취소</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button size="icon" variant="ghost" onClick={() => setEditing({ ...v })}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button size="icon" variant="ghost" onClick={() => confirm("삭제하시겠습니까?") && del.mutate(v.id)}>
+                          <Trash2 className="h-4 w-4 text-red-600" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={() => setEditing(null)}>
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-bold">{editing.id ? "방문 일정 편집" : "새 방문 일정"}</h3>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Label>농가/농민 이름 *</Label>
+                <Input className="mt-1" value={editing.farmer_name} onChange={(e) => setEditing({ ...editing, farmer_name: e.target.value })} />
+              </div>
+              <div>
+                <Label>연락처</Label>
+                <Input className="mt-1" value={editing.phone ?? ""} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} />
+              </div>
+              <div>
+                <Label>작물</Label>
+                <Input className="mt-1" value={editing.crop ?? ""} onChange={(e) => setEditing({ ...editing, crop: e.target.value })} />
+              </div>
+              <div className="sm:col-span-2">
+                <Label>방문 장소</Label>
+                <Input className="mt-1" value={editing.location ?? ""} onChange={(e) => setEditing({ ...editing, location: e.target.value })} placeholder="예: 성환읍 매주리 123" />
+              </div>
+              <div>
+                <Label>방문 일시 *</Label>
+                <Input type="datetime-local" className="mt-1"
+                  value={toLocalInput(editing.scheduled_at)}
+                  onChange={(e) => setEditing({ ...editing, scheduled_at: fromLocalInput(e.target.value) })} />
+              </div>
+              <div>
+                <Label>소요 시간 (분)</Label>
+                <Input type="number" min={15} step={15} className="mt-1"
+                  value={editing.duration_minutes}
+                  onChange={(e) => setEditing({ ...editing, duration_minutes: Number(e.target.value) })} />
+              </div>
+              <div className="sm:col-span-2">
+                <Label>상태</Label>
+                <Select value={editing.status} onValueChange={(s) => setEditing({ ...editing, status: s })}>
+                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="scheduled">예정</SelectItem>
+                    <SelectItem value="completed">완료</SelectItem>
+                    <SelectItem value="cancelled">취소</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="sm:col-span-2">
+                <Label>메모</Label>
+                <Textarea className="mt-1" rows={3} value={editing.note ?? ""} onChange={(e) => setEditing({ ...editing, note: e.target.value })} placeholder="방문 목적, 준비물, 참고사항 등" />
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditing(null)}>취소</Button>
+              <Button onClick={() => {
+                if (!editing.farmer_name?.trim()) { toast.error("농가 이름을 입력하세요."); return; }
+                if (!editing.scheduled_at) { toast.error("방문 일시를 선택하세요."); return; }
+                save.mutate(editing);
+              }} disabled={save.isPending}>저장</Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+

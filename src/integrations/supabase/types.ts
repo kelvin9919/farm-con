@@ -155,6 +155,59 @@ export type Database = {
         }
         Relationships: []
       }
+      visit_schedules: {
+        Row: {
+          consultation_id: string | null
+          created_at: string
+          crop: string | null
+          duration_minutes: number
+          farmer_name: string
+          id: string
+          location: string | null
+          note: string | null
+          phone: string | null
+          scheduled_at: string
+          status: Database["public"]["Enums"]["visit_status"]
+          updated_at: string
+        }
+        Insert: {
+          consultation_id?: string | null
+          created_at?: string
+          crop?: string | null
+          duration_minutes?: number
+          farmer_name: string
+          id?: string
+          location?: string | null
+          note?: string | null
+          phone?: string | null
+          scheduled_at: string
+          status?: Database["public"]["Enums"]["visit_status"]
+          updated_at?: string
+        }
+        Update: {
+          consultation_id?: string | null
+          created_at?: string
+          crop?: string | null
+          duration_minutes?: number
+          farmer_name?: string
+          id?: string
+          location?: string | null
+          note?: string | null
+          phone?: string | null
+          scheduled_at?: string
+          status?: Database["public"]["Enums"]["visit_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_schedules_consultation_id_fkey"
+            columns: ["consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultation_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -172,6 +225,7 @@ export type Database = {
       app_role: "admin" | "user"
       consult_type: "visit" | "center" | "phone"
       request_status: "new" | "in_progress" | "done"
+      visit_status: "scheduled" | "completed" | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -302,6 +356,7 @@ export const Constants = {
       app_role: ["admin", "user"],
       consult_type: ["visit", "center", "phone"],
       request_status: ["new", "in_progress", "done"],
+      visit_status: ["scheduled", "completed", "cancelled"],
     },
   },
 } as const

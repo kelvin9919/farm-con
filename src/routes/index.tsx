@@ -74,6 +74,7 @@ function Index() {
     setFormData((p) => ({ ...p, phone: e.target.value.replace(/[^0-9-]/g, "") }));
     setErrors((p) => ({ ...p, phone: "" }));
   };
+  const [honeypot, setHoneypot] = useState("");
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const ne = {
@@ -82,6 +83,11 @@ function Index() {
     };
     setErrors(ne);
     if (ne.name || ne.phone) return;
+    // Honeypot: silently drop bot submissions
+    if (honeypot) {
+      toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
+      return;
+    }
     setSubmitting(true);
     try {
       await submit({
@@ -91,6 +97,7 @@ function Index() {
           crop: formData.crop.trim() || null,
           consult_type: consultType,
           message: formData.message.trim() || null,
+          website: "",
         },
       });
       toast.success("상담 신청이 완료되었습니다. 지도사가 신속하게 연락드리겠습니다!");
@@ -103,6 +110,7 @@ function Index() {
       setSubmitting(false);
     }
   };
+
 
   const navLinks = [
     { href: "#services", label: "서비스" },
@@ -619,6 +627,19 @@ function Index() {
               noValidate
               className="glass-strong rounded-3xl p-6 text-white shadow-2xl md:p-9"
             >
+              {/* honeypot — hidden from users, must remain empty */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                <label>
+                  Website
+                  <input
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </label>
+              </div>
               <div className="grid gap-5">
                 <div className="grid gap-2">
                   <Label htmlFor="name" className="text-base text-white/80">성함 *</Label>

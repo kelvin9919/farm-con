@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
 import { submitConsultation, getCmsContent } from "@/lib/cms.functions";
 import { useQuery } from "@tanstack/react-query";
+import heroAsset from "@/assets/farmers-hero.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -95,15 +95,19 @@ function AdminPage() {
           </Button>
         </header>
 
+        <TodayPreview />
+
         <Tabs defaultValue="requests" className="mt-8">
           <TabsList>
             <TabsTrigger value="requests">상담 신청</TabsTrigger>
+            <TabsTrigger value="visits">방문 일정</TabsTrigger>
             <TabsTrigger value="analytics">통계 분석</TabsTrigger>
             <TabsTrigger value="services">서비스</TabsTrigger>
             <TabsTrigger value="stats">통계</TabsTrigger>
             <TabsTrigger value="testimonials">후기</TabsTrigger>
           </TabsList>
           <TabsContent value="requests"><RequestsPanel /></TabsContent>
+          <TabsContent value="visits"><VisitsPanel /></TabsContent>
           <TabsContent value="analytics"><AnalyticsPanel /></TabsContent>
           <TabsContent value="services"><CmsPanel table="services" fields={[{ k: "title", label: "제목" }, { k: "description", label: "설명", textarea: true }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>
           <TabsContent value="stats"><CmsPanel table="stats" fields={[{ k: "label", label: "라벨" }, { k: "value", label: "값" }, { k: "sort_order", label: "순서", number: true }]} /></TabsContent>

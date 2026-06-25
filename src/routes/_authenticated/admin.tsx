@@ -307,6 +307,156 @@ function RequestsPanel() {
   );
 }
 
+function AnalyticsPanel() {
+  const listFn = useServerFn(listConsultations);
+  const q = useQuery({ queryKey: ["consultations"], queryFn: () => listFn() });
+  const rows: any[] = q.data ?? [];
+
+  if (q.isLoading) return <p className="mt-6">불러오는 중...</p>;
+
+  const total = rows.length;
+  const newCount = rows.filter((r) => r.status === "new").length;
+  const inProg = rows.filter((r) => r.status === "in_progress").length;
+  const doneCount = rows.filter((r) => r.status === "done").length;
+
+  // last 30 days
+  const now = Date.now();
+  const last30 = rows.filter((r) => now - new Date(r.created_at).getTime() < 30 * 86400000).length;
+
+  // monthly trend (last 6 months)
+  const months: { key: string; label: string; count: number }[] = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date();
+    d.setMonth(d.getMonth() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    months.push({ key, label: `${d.getMonth() + 1}월`, count: 0 });
+  }
+  rows.forEach((r) => {
+    const d = new Date(r.created_at);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const m = months.find((x) => x.key === key);
+    if (m) m.count++;
+  });
+
+  // consult type distribution
+  const typeMap: Record<string, number> = {};
+  rows.forEach((r) => { typeMap[r.consult_type] = (typeMap[r.consult_type] ?? 0) + 1; });
+  const typeData = Object.entries(typeMap).map(([k, v]) => ({ name: CONSULT_LABEL[k] ?? k, value: v }));
+
+  // top crops
+  const cropMap: Record<string, number> = {};
+  rows.forEach((r) => { if (r.crop) cropMap[r.crop] = (cropMap[r.crop] ?? 0) + 1; });
+  const cropData = Object.entries(cropMap).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, count]) => ({ name, count }));
+
+  // status pie
+  const statusData = [
+    { name: "신규", value: newCount, color: "#10b981" },
+    { name: "진행중", value: inProg, color: "#f59e0b" },
+    { name: "완료", value: doneCount, color: "#a1a1aa" },
+  ].filter((s) => s.value > 0);
+
+  const completionRate = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+  const kpis = [
+    { label: "총 상담 신청", value: total, icon: Users, tone: "text-zinc-900" },
+    { label: "최근 30일", value: last30, icon: TrendingUp, tone: "text-emerald-600" },
+    { label: "처리 대기", value: newCount + inProg, icon: Clock, tone: "text-amber-600" },
+    { label: "완료율", value: `${completionRate}%`, icon: CheckCircle2, tone: "text-zinc-600" },
+  ];
+
+  const PIE_COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"];
+
+  return (
+    <div className="mt-6 space-y-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {kpis.map((k) => (
+          <div key={k.label} className="rounded-xl border bg-white p-4">
+            <div className="flex items-center justify-between">
+              <div className="text-xs text-zinc-500">{k.label}</div>
+              <k.icon className={`h-4 w-4 ${k.tone}`} />
+            </div>
+            <div className={`mt-2 text-2xl font-bold ${k.tone}`}>{k.value}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border bg-white p-5">
+          <h3 className="text-sm font-semibold text-zinc-700">월별 상담 추이 (최근 6개월)</h3>
+          <div className="mt-4 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={months}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
+                <XAxis dataKey="label" stroke="#71717a" fontSize={12} />
+                <YAxis stroke="#71717a" fontSize={12} allowDecimals={false} />
+                <Tooltip />
+                <Line type="monotone" dataKey="count" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-xl border bg-white p-5">
+          <h3 className="text-sm font-semibold text-zinc-700">처리 상태 분포</h3>
+          <div className="mt-4 h-64">
+            {statusData.length === 0 ? (
+              <div className="grid h-full place-items-center text-sm text-zinc-400">데이터 없음</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={statusData} dataKey="value" nameKey="name" outerRadius={80} label>
+                    {statusData.map((s, i) => <Cell key={i} fill={s.color} />)}
+                  </Pie>
+                  <Legend />
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border bg-white p-5">
+          <h3 className="text-sm font-semibold text-zinc-700">상담 유형별</h3>
+          <div className="mt-4 h-64">
+            {typeData.length === 0 ? (
+              <div className="grid h-full place-items-center text-sm text-zinc-400">데이터 없음</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={typeData} dataKey="value" nameKey="name" outerRadius={80} label>
+                    {typeData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                  </Pie>
+                  <Legend />
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border bg-white p-5">
+          <h3 className="text-sm font-semibold text-zinc-700">작물별 상담 TOP 8</h3>
+          <div className="mt-4 h-64">
+            {cropData.length === 0 ? (
+              <div className="grid h-full place-items-center text-sm text-zinc-400">데이터 없음</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cropData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
+                  <XAxis dataKey="name" stroke="#71717a" fontSize={12} />
+                  <YAxis stroke="#71717a" fontSize={12} allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="#10b981" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 type Field = { k: string; label: string; textarea?: boolean; number?: boolean };
 
 function CmsPanel({ table, fields }: { table: "services" | "stats" | "testimonials"; fields: Field[] }) {

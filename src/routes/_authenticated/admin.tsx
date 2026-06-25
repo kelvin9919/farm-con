@@ -13,6 +13,7 @@ import {
   upsertCmsItem,
   deleteCmsItem,
 } from "@/lib/admin.functions";
+import { listVisits, createVisit, updateVisit, deleteVisit } from "@/lib/visits.functions";
 import { getCmsContent } from "@/lib/cms.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Trash2, LogOut, Download, Search, StickyNote, Save, X, TrendingUp, Users, CheckCircle2, Clock } from "lucide-react";
+import { Trash2, LogOut, Download, Search, StickyNote, Save, X, TrendingUp, Users, CheckCircle2, Clock, CalendarDays, MapPin, Phone, Plus, Pencil } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/admin")({

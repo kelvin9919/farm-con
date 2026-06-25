@@ -46,7 +46,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const HERO_IMG = heroAsset.url;
+const HERO_IMG = heroImg;
 const FEATURE_IMG =
   "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1800&q=80";
 

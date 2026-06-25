@@ -31,6 +31,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
 import { submitConsultation, getCmsContent } from "@/lib/cms.functions";
+import { getCheonanStats } from "@/lib/kosis.functions";
 import { useQuery } from "@tanstack/react-query";
 import heroImg from "@/assets/farmers-hero.jpg";
 
@@ -64,6 +65,8 @@ function Index() {
   const submit = useServerFn(submitConsultation);
   const cmsFn = useServerFn(getCmsContent);
   const cms = useQuery({ queryKey: ["cms-public"], queryFn: () => cmsFn() });
+  const kosisFn = useServerFn(getCheonanStats);
+  const kosis = useQuery({ queryKey: ["kosis-cheonan"], queryFn: () => kosisFn(), staleTime: 1000 * 60 * 60 });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;

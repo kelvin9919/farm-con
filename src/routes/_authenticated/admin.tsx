@@ -8,6 +8,7 @@ import {
   claimFirstAdmin,
   listConsultations,
   updateConsultationStatus,
+  updateConsultationNote,
   deleteConsultation,
   upsertCmsItem,
   deleteCmsItem,

@@ -209,7 +209,7 @@ function Index() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(9,9,11,0.2) 0%, rgba(9,9,11,0.35) 40%, rgba(9,9,11,0.82) 100%)",
+                "linear-gradient(180deg, rgba(9,9,11,0.08) 0%, rgba(9,9,11,0.2) 35%, rgba(9,9,11,0.7) 100%)",
             }}
           />
           {/* Massive backdrop text */}

@@ -201,7 +201,7 @@ function Index() {
             src={HERO_IMG}
             alt="천안 농가의 현장 작업 모습"
             aria-hidden
-            className="absolute inset-0 h-full w-full scale-105 object-cover opacity-45 blur-[1px]"
+            className="absolute inset-0 h-full w-full scale-105 object-cover opacity-90 brightness-110"
           />
           {/* Bottom-heavy gradient */}
           <div
@@ -209,7 +209,7 @@ function Index() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(9,9,11,0.4) 0%, rgba(9,9,11,0.55) 40%, rgba(9,9,11,0.92) 100%)",
+                "linear-gradient(180deg, rgba(9,9,11,0.05) 0%, rgba(9,9,11,0.12) 40%, rgba(9,9,11,0.62) 100%)",
             }}
           />
           {/* Massive backdrop text */}

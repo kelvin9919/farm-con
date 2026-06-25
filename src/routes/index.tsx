@@ -188,6 +188,7 @@ function Index() {
               </nav>
             </SheetContent>
           </Sheet>
+          </div>
         </nav>
       </div>
 

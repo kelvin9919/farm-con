@@ -201,7 +201,7 @@ function Index() {
             src={HERO_IMG}
             alt="천안 농가의 현장 작업 모습"
             aria-hidden
-            className="absolute inset-0 h-full w-full scale-105 object-cover opacity-45 blur-[1px]"
+            className="absolute inset-0 h-full w-full scale-105 object-cover opacity-70"
           />
           {/* Bottom-heavy gradient */}
           <div

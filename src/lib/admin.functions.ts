@@ -19,12 +19,13 @@ export const getAdminStatus = createServerFn({ method: "GET" })
       .from("user_roles")
       .select("*", { count: "exact", head: true })
       .eq("role", "admin");
-    const { data: mine } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId);
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError) throw new Error(roleError.message);
     return {
-      isAdmin: (mine ?? []).some((r: any) => r.role === "admin"),
+      isAdmin: !!isAdmin,
       adminExists: (count ?? 0) > 0,
     };
   });

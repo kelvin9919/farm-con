@@ -137,17 +137,26 @@ function Index() {
               </a>
             ))}
           </div>
-          <a
-            href="#contact"
-            onClick={scrollToContact}
-            className="hidden items-center gap-2 rounded-full bg-white py-2 pl-4 pr-1.5 text-sm font-medium text-zinc-900 transition hover:scale-[1.03] sm:flex"
-          >
-            상담 신청
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </a>
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <div className="flex items-center gap-1.5">
+            <a
+              href="#contact"
+              onClick={scrollToContact}
+              className="hidden items-center gap-2 rounded-full bg-white py-2 pl-4 pr-1.5 text-sm font-medium text-zinc-900 transition hover:scale-[1.03] sm:flex"
+            >
+              상담 신청
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-zinc-900 text-white transition group-hover:bg-zinc-700">
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </a>
+            <Link
+              to="/auth"
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              aria-label="관리자 로그인"
+              title="관리자 로그인"
+            >
+              <Shield className="h-5 w-5" />
+            </Link>
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <button
                 className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white md:hidden"

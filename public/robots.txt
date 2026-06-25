@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://farm-consulting.lovable.app/sitemap.xml

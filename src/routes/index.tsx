@@ -410,8 +410,58 @@ function Index() {
         </div>
       </section>
 
+      {/* ============ KOSIS · CHEONAN AGRI STATS ============ */}
+      <section id="region-stats" className="bg-[var(--color-zinc-surface)] px-2 pb-3 sm:px-3 sm:pb-4">
+        <div className="rounded-[2.5rem] bg-white px-6 py-16 md:px-10 md:py-20">
+          <div className="mx-auto max-w-[1500px]">
+            <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <span className="eyebrow text-zinc-500">Region · KOSIS</span>
+                <h2 className="mt-3 text-[26px] font-bold leading-[1.25] md:text-[32px]">
+                  천안 농업 현황<br />
+                  <span className="text-zinc-400">데이터로 먼저 살핍니다.</span>
+                </h2>
+              </div>
+              <p className="max-w-sm text-sm leading-[1.7] text-zinc-500">
+                통계청 KOSIS 공유서비스 기반 천안시 농업·인구 지표.
+                컨설팅은 이 데이터에서 출발합니다.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {(kosis.data?.items ?? []).map((s) => (
+                <div key={s.key} className="rounded-2xl border border-zinc-100 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.15)]">
+                  <div className="flex items-center justify-between">
+                    <span className="eyebrow text-zinc-500">{s.label}</span>
+                    <span className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                      s.live ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600",
+                    )}>
+                      <span className={cn("h-1.5 w-1.5 rounded-full", s.live ? "bg-[var(--color-emerald)]" : "bg-zinc-400")} />
+                      {s.live ? "Live" : `${s.asOf ?? ""}`}
+                    </span>
+                  </div>
+                  <div className="mt-5 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-bold tabular-nums text-zinc-900 md:text-4xl">{s.value}</span>
+                    <span className="text-base font-medium text-zinc-500">{s.unit}</span>
+                  </div>
+                  <div className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500">{s.source}</div>
+                </div>
+              ))}
+              {kosis.isLoading && Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-40 animate-pulse rounded-2xl bg-zinc-100" />
+              ))}
+            </div>
+            <p className="mt-6 text-xs text-zinc-400">
+              출처: 통계청 KOSIS 공유서비스 · 행정안전부 주민등록 · 농림어업조사 · 작물생산조사
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ============ DARK PRODUCTIVITY / PROCESS ============ */}
       <section id="process" className="bg-[var(--color-zinc-surface)] px-2 pb-3 sm:px-3 sm:pb-4">
+
         <div className="grain relative overflow-hidden rounded-[2.5rem] bg-[#18181B] px-6 py-20 md:px-12 md:py-28">
           {/* line art grid */}
           <div

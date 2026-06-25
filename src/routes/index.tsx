@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
 import { submitConsultation, getCmsContent } from "@/lib/cms.functions";
 import { useQuery } from "@tanstack/react-query";
+import heroImg from "@/assets/farmers-hero.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,8 +46,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const HERO_IMG =
-  "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=80";
+const HERO_IMG = heroImg;
 const FEATURE_IMG =
   "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1800&q=80";
 
@@ -199,9 +199,9 @@ function Index() {
           {/* Bg image */}
           <img
             src={HERO_IMG}
-            alt=""
+            alt="천안 농가의 현장 작업 모습"
             aria-hidden
-            className="absolute inset-0 h-full w-full object-cover opacity-60"
+            className="absolute inset-0 h-full w-full scale-105 object-cover opacity-45 blur-[1px]"
           />
           {/* Bottom-heavy gradient */}
           <div

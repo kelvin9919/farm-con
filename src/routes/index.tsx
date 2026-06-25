@@ -627,8 +627,6 @@ function Index() {
               noValidate
               className="glass-strong rounded-3xl p-6 text-white shadow-2xl md:p-9"
             >
-              <div className="grid gap-5">
-                <div className="grid gap-2">
               {/* honeypot — hidden from users, must remain empty */}
               <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
                 <label>
